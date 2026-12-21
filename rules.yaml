@@ -1,0 +1,22 @@
+{
+  "migration": [
+    "**/Migrations/**",
+    "Migrations/**",
+    "**/migrations/**",
+    "migrations/**"
+  ],
+  "shared": [
+    "**/Directory.Build.props",
+    "Directory.Build.props",
+    "shared/**/*.cs"
+  ],
+  "infrastructure": [
+    "**/Program.cs",
+    "Program.cs",
+    "*Module.cs",
+    "*Startup.cs",
+    "*AuthorizationHandler.cs",
+    "*TokenHandler.cs"
+  ],
+  "omit_untracked": []
+}

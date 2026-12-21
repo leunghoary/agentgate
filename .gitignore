@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+roslyn/bin/
+roslyn/obj/
+*.sqlite3*
+reports/
+*.trx
+TestResults/
+.env*
+.DS_Store
+.agentgate*/
+.codex/
+*.zip
+AgentGate-演示版.html

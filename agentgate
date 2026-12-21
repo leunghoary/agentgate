@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+entry="$0"
+if [ -L "$entry" ]; then entry="$(readlink "$entry")"; fi
+root="$(CDPATH= cd -- "$(dirname -- "$entry")" && pwd -P)"
+export PATH="$HOME/.local/bin:$HOME/.dotnet:$PATH"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1
+if [ ! -x "$root/.venv/bin/python" ]; then
+  echo '请先在 AgentGate 源码目录执行 sh setup.sh' >&2
+  exit 2
+fi
+exec "$root/.venv/bin/python" -I "$root/run.py" "$@"
