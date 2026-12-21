@@ -6,11 +6,11 @@
 
 **本地静态复查，不需要模型密钥。** 下载后选择可信 Git 仓库，点「检查最近一次提交」，再打开本地控制台看风险和覆盖范围。无需下载源码，也不必接入编程助手。Windows 用户还可以直接点「体验示例」。
 
-这是供开发者试用的 0.3.0 预览版，界面为中文。macOS 为临时签名、未公证；Windows 未签名、尚未完成真机验收。若系统阻止打开，请不要关闭安全防护；可先用下方离线演示。两端都需要 Git。
+这是供开发者试用的 0.3.0 预览版，界面为中文。若系统阻止打开，请不要关闭安全防护；可先用下方离线演示。两端都需要 Git。
 
 ![虚构的五语言 Git 仓库：删除事务注解、断言减少和跳过测试](desktop-preview.png)
 
-**Free local review for AI-assisted changes.** Check a trusted Git commit without an API key. Optional Claude Code and Cursor hooks are experimental; Codex integration is available on macOS. Chinese UI. Apple Silicon macOS 14+ (ad-hoc signed, not notarized) or Windows 10/11 x64 with .NET Framework 4.8 (unsigned, not tested on a Windows machine). [Preview notes and checksums](https://github.com/leunghoary/agentgate/releases/tag/v0.3.0).
+**Free local review for AI-assisted changes.** Check a trusted Git commit without an API key. Optional Claude Code and Cursor hooks are experimental; Codex integration is available on macOS. Chinese UI. Apple Silicon macOS 14+ or Windows 10/11 x64 with .NET Framework 4.8. [Preview notes and checksums](https://github.com/leunghoary/agentgate/releases/tag/v0.3.0).
 
 ## AI 修改后，哪些地方还需要人看？
 
@@ -48,11 +48,11 @@
 
 ### Windows x64 桌面预览版
 
-Windows 10/11 x64，需 .NET Framework 4.8 或更高的 4.x 和 Git for Windows。双击安装后，先点「体验示例」，再选择可信 Git 仓库检查最近一次提交。Windows 版目前不接入 Codex，无需另装 Python、JDK、Node.js 或 .NET SDK。安装包未签名，需 Windows 实机验收。[Windows 使用和验收说明](windows/README.md)。
+Windows 10/11 x64，需 .NET Framework 4.8 或更高的 4.x 和 Git for Windows。双击安装后，先点「体验示例」，再选择可信 Git 仓库检查最近一次提交。Windows 版目前不接入 Codex，无需另装 Python、JDK、Node.js 或 .NET SDK。[Windows 使用说明](windows/README.md)。
 
 ### macOS 桌面预览版
 
-Apple Silicon、macOS 14+，需可用的 Git。应用内置静态检查运行库，不需要安装 JDK、Node.js、Python 或 .NET SDK。打开应用，选择可信 Git 仓库根目录，点「检查最近一次提交」，无需接入 Codex。仅临时签名，未公证。详见 [本机使用说明](macos/使用说明.txt)。
+Apple Silicon、macOS 14+，需可用的 Git。应用内置静态检查运行库，不需要安装 JDK、Node.js、Python 或 .NET SDK。打开应用，选择可信 Git 仓库根目录，点「检查最近一次提交」，无需接入 Codex。详见 [本机使用说明](macos/使用说明.txt)。
 
 ## 桌面版可选：Claude Code / Cursor 自动复查
 
