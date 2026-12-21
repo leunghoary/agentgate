@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>AgentGate · AI 编码的本地质量检查工具</title>
+  <meta name="description" content="在本地复查 .NET 代码改动，发现全局配置变动和被削弱的测试。用虚构数据体验交互演示。">
+  <style>:root {
+  --ink: #171a35;
+  --text: #515873;
+  --line: #e4e6f1;
+  --blue: #574ae4;
+  font: 16px/1.65 'Avenir Next', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: var(--ink);
+  background: white;
+  -webkit-font-smoothing: antialiased;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 18px;
+}
+body,
+p,
+h1,
+h2,
+h3,
+ol,
+fieldset {
+  margin: 0;
+}
+svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.icons {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+a {
+  text-decoration: none;
+  color: inherit;
+}
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary,
+label,
+select {
+  cursor: pointer;
+}
+button {
+  background: none;
+  border: none;
+  padding: 0;
+}
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #9b90fd;
+  outline-offset: 4px;
+}
+.wrap {
+  width: min(1152px, 89%);
+  margin: auto;
+}
+.mast,
+.logo,
+nav,
+.button,
+.buttons,
+.eyebrow,
+.note,
+.chrome,
+.lights,
+.task,
+.task span,
+.exampleEnd,
+#fix,
+.link,
+.sectionTitle,
+.size,
+footer .wrap,
+form label {
+  display: flex;
+  align-items: center;
+}
+.mast,
+footer .wrap,
+.sectionTitle,
+.exampleEnd,
+.task,
+.size,
+.chrome {
+  justify-content: space-between;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+.mast {
+  height: 78px;
+}
+.logo {
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  gap: 9px;
+  line-height: 1;
+}
+.logo svg {
+  width: 34px;
+  height: 37px;
+}
+nav {
+  gap: 40px;
+  font-size: 14px;
+  font-weight: 550;
+  color: #4d5269;
+}
+nav a:hover,
+.link:hover,
+footer a:hover {
+  color: var(--blue);
+}
+.button {
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid #dcddec;
+  box-shadow: 0 2px 4px #28276b05;
+  font-size: 15px;
+  line-height: 1.4;
+  padding: 14px 23px;
+  background: white;
+  border-radius: 11px;
+  font-weight: 600;
+  transition: transform 0.16s, box-shadow 0.16s;
+}
+.button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px #15163c19;
+}
+.small {
+  font-size: 14px;
+  padding: 10px 17px;
+  border-radius: 9px;
+}
+.small svg {
+  width: 16px;
+  height: 16px;
+}
+.dark,
+.primary {
+  background: var(--ink);
+  color: white;
+  border-color: transparent;
+}
+.primary {
+  background: var(--blue);
+  box-shadow: 0 4px 11px #5143cc23;
+}
+.primary:hover {
+  background: #483cce;
+}
+.buttons {
+  gap: 13px;
+  flex-wrap: wrap;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse 50% 80% at 82% 50%, #e4e5ff 5%, #f4f4ff88 64%, transparent),
+    linear-gradient(150deg, #fcfdff 0%, #f7f8ff 100%);
+  border-bottom: 1px solid var(--line);
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(#aeb3df 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(90deg, transparent 27%, #0006 70%);
+}
+.heroInner {
+  display: grid;
+  grid-template-columns: 1fr 1.06fr;
+  align-items: center;
+  gap: 5%;
+  padding: 92px 0 96px;
+}
+.eyebrow,
+.kicker {
+  color: #5549cf;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  gap: 11px;
+  font-weight: 600;
+}
+.eyebrow span {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #695bf4;
+  border-radius: 100%;
+  box-shadow: 0 0 0 4px #e8e5ff;
+  margin-left: 4px;
+}
+.eyebrow b {
+  color: #a7abcd;
+  font-weight: 400;
+}
+h1 {
+  font-size: clamp(42px, 4.5vw, 62px);
+  line-height: 1.24;
+  letter-spacing: -0.045em;
+  font-weight: 780;
+  margin: 22px 0;
+  color: #151832;
+}
+em {
+  font-style: normal;
+  color: var(--blue);
+}
+.lead {
+  font-size: 17px;
+  max-width: 460px;
+  line-height: 1.85;
+  color: var(--text);
+  margin-bottom: 31px;
+}
+.note {
+  color: #70778f;
+  font-size: 13px;
+  gap: 10px;
+  margin-top: 21px;
+}
+.note svg {
+  width: 15px;
+  height: 15px;
+}
+.note i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #a7abc0;
+}
+.example {
+  min-width: 0;
+  background: #171a30;
+  color: #ebefff;
+  border: 1px solid #373b57;
+  border-radius: 19px;
+  box-shadow: 0 26px 50px -16px #25265443, 0 4px 8px #24235312;
+  overflow: hidden;
+}
+.chrome {
+  padding: 0 23px;
+  height: 50px;
+  background: #22253e;
+  border-bottom: 1px solid #343751;
+  color: #c3c7de;
+  font-size: 13px;
+}
+.sample {
+  color: #a9aec7;
+  font-size: 12px;
+}
+.lights {
+  gap: 7px;
+}
+.lights i {
+  width: 10px;
+  height: 10px;
+  background: #fc797c;
+  border-radius: 50%;
+}
+.lights i:nth-child(2) {
+  background: #f5c864;
+}
+.lights i:last-child {
+  background: #68d5ad;
+}
+.task {
+  padding: 23px 26px 19px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.task span,
+#fix {
+  gap: 8px;
+}
+.task svg {
+  color: #aaa5ff;
+}
+.task .passed,
+.passed svg {
+  color: #76ddc0;
+  font-size: 13px;
+  font-weight: 500;
+}
+.passed svg {
+  width: 16px;
+  height: 16px;
+}
+.code {
+  font: 13px/2.65 'SFMono-Regular', Menlo, Consolas, monospace;
+  background: #101326;
+  border: 1px solid #2e324b;
+  border-radius: 10px;
+  margin: 0 24px;
+  padding: 8px 0 10px;
+  overflow: hidden;
+}
+.code .path {
+  color: #8f96b4;
+  font-size: 12px;
+  padding: 0 16px 5px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #292d45;
+}
+.code strong {
+  color: #ced2e6;
+  font-weight: 500;
+}
+.line {
+  display: flex;
+  align-items: baseline;
+  color: #cad2ee;
+}
+.line span {
+  color: #79809e;
+  min-width: 41px;
+  text-align: center;
+}
+.line code {
+  font: inherit;
+  white-space: nowrap;
+  font-size: clamp(10px, 0.92vw, 13px);
+}
+.line code:before {
+  content: ' ';
+  display: inline-block;
+  width: 16px;
+}
+.line b {
+  color: #a8a6ff;
+  font-weight: 400;
+}
+.line u {
+  text-decoration: none;
+}
+.change {
+  background: #442537;
+  color: #ffa7ac;
+  box-shadow: inset 3px 0 0 #f3707e;
+}
+.change b,
+.change span {
+  color: inherit;
+}
+.change code:before {
+  content: '−';
+}
+.review {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  margin: 22px 25px 20px;
+  color: #ff999f;
+  min-height: 52px;
+}
+.review svg {
+  margin-top: 2px;
+}
+.review h3 {
+  font-size: 15px;
+}
+.review p {
+  font-size: 13px;
+  color: #b9bfd6;
+  line-height: 1.65;
+  margin-top: 3px;
+}
+.exampleEnd {
+  padding: 15px 25px;
+  border-top: 1px solid #30334a;
+  background: #1e2139;
+  font-size: 12px;
+  color: #9fa6c3;
+}
+.exampleEnd b {
+  color: #666f93;
+  margin: 0 5px;
+}
+#fix {
+  font-size: 14px;
+  color: #c2bdff;
+  font-weight: 600;
+}
+#fix:hover {
+  color: white;
+}
+#fix svg,
+.link svg {
+  width: 17px;
+  height: 17px;
+}
+.fixed .change {
+  color: #72edc3;
+  box-shadow: inset 3px 0 0 #43cfa3;
+  background: #163937;
+}
+.fixed .change code:before {
+  content: '✓';
+}
+.fixed .review {
+  color: #72edc3;
+}
+.fixed #fix svg {
+  transform: rotate(180deg);
+}
+.features {
+  padding: 70px 0 80px;
+}
+h2 {
+  font-size: clamp(26px, 2.35vw, 34px);
+  letter-spacing: -0.03em;
+  line-height: 1.4;
+}
+.link {
+  color: #5c50ca;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 8px;
+}
+.cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 38px;
+  gap: 50px;
+}
+.cols article {
+  position: relative;
+}
+.cols article + article:before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -25px;
+  width: 1px;
+  background: var(--line);
+}
+article svg {
+  width: 27px;
+  height: 27px;
+  color: var(--blue);
+  margin-bottom: 16px;
+}
+article:nth-child(2) svg {
+  color: #0a937b;
+}
+article:nth-child(3) svg {
+  color: #ba6616;
+}
+article h3 {
+  font-size: 18px;
+  margin-bottom: 9px;
+}
+article p,
+.pair p,
+.pair li p {
+  font-size: 15px;
+  color: var(--text);
+  line-height: 1.85;
+}
+.band {
+  background: #f6f7fd;
+  border-block: 1px solid var(--line);
+}
+.pair {
+  display: grid;
+  grid-template-columns: 0.94fr 1fr;
+  gap: 10%;
+  padding-block: 76px;
+  align-items: start;
+}
+.pair .kicker {
+  font: 600 12px/1.7 Menlo, monospace;
+  color: var(--blue);
+  letter-spacing: 1px;
+}
+.pair h2 {
+  margin: 14px 0;
+}
+.pair .primary {
+  display: inline-flex;
+  margin-top: 24px;
+}
+.pair .subtle,
+details {
+  font-size: 13px;
+  margin-top: 22px;
+  color: #696f8b;
+}
+details p {
+  margin-top: 8px;
+}
+details code {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  margin-top: 10px;
+}
+ol {
+  list-style: none;
+  padding: 0;
+  counter-reset: step;
+}
+li {
+  position: relative;
+  padding-left: 54px;
+  counter-increment: step;
+}
+li:before {
+  position: absolute;
+  left: 0;
+  content: counter(step);
+  border-radius: 11px;
+  background: #e8e6ff;
+  color: var(--blue);
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  font-weight: 650;
+}
+li + li {
+  margin-top: 25px;
+}
+li p {
+  margin-top: 4px;
+}
+form {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px 30px;
+  box-shadow: 0 10px 40px #22255307;
+}
+fieldset {
+  display: grid;
+  border: none;
+  padding: 0;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+legend {
+  margin-bottom: 16px;
+  font-weight: 650;
+}
+form label {
+  gap: 9px;
+  font-size: 14px;
+}
+input {
+  accent-color: var(--blue);
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+.size {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin: 20px 0;
+}
+select,
+textarea {
+  border: 1px solid #dcddec;
+  border-radius: 8px;
+  background: white;
+  padding: 8px 14px;
+}
+textarea {
+  margin: 20px 0 8px;
+  width: 100%;
+  font-size: 14px;
+  resize: vertical;
+}
+form .dark {
+  width: 100%;
+}
+.pair .hint {
+  font-size: 12px;
+  margin-top: 9px;
+  color: #70768a;
+}
+footer {
+  border-top: 1px solid var(--line);
+}
+footer .wrap {
+  min-height: 86px;
+  font-size: 13px;
+  color: var(--text);
+}
+footer .logo {
+  font-size: 18px;
+  color: var(--ink);
+}
+footer .logo svg {
+  width: 25px;
+}
+@media (max-width: 1080px) {
+  .wrap {
+    width: 92%;
+  }
+  .heroInner {
+    gap: 3%;
+  }
+  .task {
+    padding: 20px;
+  }
+  .code {
+    margin: 0 16px;
+  }
+  .line code {
+    font-size: 10.5px;
+  }
+  .line span {
+    min-width: 30px;
+  }
+  .line code:before {
+    width: 13px;
+  }
+  .pair {
+    gap: 6%;
+  }
+  .lead {
+    font-size: 16px;
+  }
+  .review {
+    margin: 17px;
+  }
+  .heroInner {
+    padding-block: 74px;
+  }
+  .cols {
+    gap: 38px;
+  }
+  .cols article + article:before {
+    left: -19px;
+  }
+  .button:not(.small) {
+    padding: 13px 18px;
+  }
+  .intro h1 {
+    font-size: clamp(36px, 4.6vw, 50px);
+  }
+}
+@media (max-width: 910px) {
+  .heroInner {
+    grid-template-columns: 1fr;
+    gap: 42px;
+    width: min(610px, 89%);
+    padding: 58px 0;
+  }
+  .intro {
+    text-align: center;
+  }
+  .intro h1 {
+    font-size: clamp(32px, 7.3vw, 54px);
+  }
+  .eyebrow,
+  .intro .buttons,
+  .note {
+    justify-content: center;
+  }
+  .lead {
+    margin: 0 auto 27px;
+    max-width: 480px;
+  }
+  .line code {
+    font-size: 13px;
+  }
+  .hero:after {
+    mask-image: linear-gradient(0deg, #0005, transparent 70%);
+  }
+  .pair {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+  .pair,
+  .features {
+    width: min(690px, 89%);
+    padding-block: 52px;
+  }
+  .cols {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    margin-top: 30px;
+  }
+  .cols article {
+    padding-left: 46px;
+  }
+  .cols article svg {
+    position: absolute;
+    left: 0;
+    top: 1px;
+  }
+  .cols article + article:before {
+    display: none;
+  }
+  nav {
+    gap: 20px;
+  }
+  .mast {
+    height: 70px;
+  }
+  .mast .logo {
+    font-size: 21px;
+  }
+  .mast .logo svg {
+    width: 30px;
+  }
+  .sectionTitle {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+@media (max-width: 720px) {
+  .mast {
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 14px;
+    padding: 15px 0 12px;
+    width: 90%;
+  }
+  nav {
+    order: 2;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+    font-size: 13px;
+  }
+  .mast .small {
+    padding: 8px 13px;
+    font-size: 13px;
+  }
+  .buttons {
+    gap: 9px;
+  }
+  .button:not(.small) {
+    font-size: 14px;
+    padding: 13px 16px;
+  }
+  .heroInner {
+    padding-top: 43px;
+    width: 91%;
+    gap: 33px;
+  }
+  .intro h1 {
+    font-size: clamp(31px, 9vw, 48px);
+    margin: 16px 0;
+  }
+  .lead {
+    font-size: 15px;
+    max-width: 430px;
+    line-height: 1.75;
+  }
+  .note {
+    font-size: 12px;
+    gap: 7px;
+    margin-top: 17px;
+  }
+  .line code {
+    font-size: clamp(9px, 2.35vw, 13px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.85;
+    padding-right: 5px;
+  }
+  .line {
+    min-height: 30px;
+    align-items: center;
+  }
+  .line span {
+    font-size: 10px;
+    min-width: 24px;
+  }
+  .line code:before {
+    width: 10px;
+  }
+  .task {
+    padding: 16px 14px;
+    font-size: 13px;
+  }
+  .task .passed {
+    font-size: 11px;
+  }
+  .task span {
+    gap: 5px;
+  }
+  .code {
+    margin: 0 10px;
+  }
+  .review {
+    margin: 15px;
+    gap: 7px;
+  }
+  .review h3 {
+    font-size: 14px;
+  }
+  .review p {
+    font-size: 12px;
+  }
+  .exampleEnd,
+  .chrome {
+    padding-inline: 14px;
+  }
+  .chrome {
+    height: 42px;
+  }
+  .exampleEnd {
+    font-size: 10px;
+  }
+  #fix {
+    font-size: 13px;
+  }
+  .link {
+    font-size: 13px;
+  }
+  .sectionTitle {
+    display: block;
+  }
+  .link {
+    margin-top: 8px;
+  }
+  form {
+    padding: 20px 16px;
+  }
+  fieldset {
+    gap: 11px 6px;
+    min-width: 0;
+  }
+  form label {
+    font-size: 13px;
+    gap: 6px;
+  }
+  footer .wrap {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-block: 20px;
+  }
+  footer span {
+    order: 3;
+    flex-basis: 100%;
+    font-size: 12px;
+  }
+  .pair > * {
+    min-width: 0;
+  }
+  .cols article {
+    padding-left: 39px;
+  }
+  li {
+    padding-left: 45px;
+  }
+}
+@media (max-width: 380px) {
+  .button:not(.small) {
+    font-size: 13px;
+    padding: 12px 10px;
+  }
+  .eyebrow,
+  .note {
+    font-size: 11px;
+  }
+  .exampleEnd > span {
+    font-size: 9px;
+  }
+  fieldset {
+    grid-template-columns: 1fr;
+  }
+  .lead {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .button:hover {
+    transform: none;
+  }
+}
+</style>
+</head>
+<body id="top">
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+ <symbol id="logo" viewBox="0 0 36 38"><path fill="#5548e6" stroke="none" d="M18 1 34 7v11Q34 29 18 37 2 29 2 18V7Z"/><path fill="#9089ff" stroke="none" d="M18 1 2 7v11q0 11 16 19Z"/><path stroke="white" stroke-width="3.8" d="m10 19 5 5 11-12"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="dl" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5 M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor" stroke-width="1"/></symbol>
+ <symbol id="tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8 12 3 3 5-6"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
+ <symbol id="warn" viewBox="0 0 24 24"><path d="M10.3 4q1.7-3 3.4 0l8 14q1.6 3-1.7 3H4q-3.3 0-1.7-3z M12 9v5 M12 17h.01"/></symbol>
+ <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.4"/><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="19" r="2.4"/><path d="M6 8v9M18 8q0 5-5 5H9q-3 0-3 4"/></symbol>
+ <symbol id="focus" viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4"/><circle cx="12" cy="12" r="4"/></symbol>
+ <symbol id="tests" viewBox="0 0 24 24"><path d="M4 5l2 2 4-4M4 12l2 2 4-4M4 19l2 2 4-4M14 5h6m-6 7h6m-6 7h6"/></symbol>
+</defs></svg>
+<header><div class="wrap mast"><a href="#top" class="logo"><svg><use href="#logo"/></svg>AgentGate</a>
+<nav><a href="#features">检查能力</a><a href="demo.html">交互演示</a><a href="#tour">体验指南</a><a href="#team">企业服务</a></nav>
+<a class="button small dark" href="#tour">查看演示<svg><use href="#arrow"/></svg></a></div></header>
+<main>
+<section class="hero"><div class="wrap heroInner">
+<div class="intro"><p class="eyebrow"><span></span>本地代码检查 <b>/</b> .NET 交互演示</p>
+<h1>测试都过了，<br>AI <em>改对地方</em>了吗？</h1>
+<p class="lead">只想优化订单查询，却删掉了全局服务注册。用一个模拟提交，看看 AgentGate 如何标出多改的那一行。</p>
+<div class="buttons"><a href="demo.html#tour" class="button primary"><svg><use href="#play"/></svg>体验交互演示</a><a href="https://github.com/leunghoary/agentgate/issues" class="button" rel="noreferrer">GitHub 反馈</a></div>
+<p class="note"><svg><use href="#lock"/></svg>无需账号 <i></i> 无需模型密钥 <i></i> 仅用虚构数据</p></div>
+<div class="example" id="example">
+<div class="chrome"><div class="lights"><i></i><i></i><i></i></div><span>检查示例</span><span class="sample">模拟数据</span></div>
+<div class="task"><span><svg><use href="#branch"/></svg>优化订单查询</span><span class="passed"><svg><use href="#tick"/></svg>8 项测试通过</span></div>
+<div class="code"><div class="path">src / Host / <strong>Program.cs</strong></div>
+<div class="line"><span>47</span><code>services.<b>AddControllers</b>();</code></div>
+<div class="line change"><span>48</span><code>services.<b>AddScoped</b>&lt;<u>IOrdersService</u>, <u>OrdersService</u>&gt;();</code></div>
+<div class="line"><span>49</span><code><b>var</b> app = builder.<b>Build</b>();</code></div></div>
+<div class="review" aria-live="polite"><svg><use href="#warn"/></svg><div><h3>高风险 · 全局服务注册被删除</h3><p>订单测试通过，其他依赖这个服务的模块仍可能启动失败。</p></div></div>
+<div class="exampleEnd"><span>AgentGate <b> / </b> <span id="step">01</span> — 02</span><button type="button" id="fix"><span>模拟修复并复查</span><svg><use href="#arrow"/></svg></button></div>
+</div></div></section>
+<section id="features" class="wrap features"><div class="sectionTitle"><h2>合并前，多看这三处</h2><a href="demo.html" class="link">打开演示控制台 <svg><use href="#arrow"/></svg></a></div>
+<div class="cols">
+<article><svg><use href="#branch"/></svg><h3>公共配置动了吗？</h3><p>比较 C# 启动文件与模块注册，标出新增、删除或恢复的公共依赖，提醒检查共用它的服务。</p></article>
+<article><svg><use href="#tests"/></svg><h3>测试还在验证原来的行为吗？</h3><p>找到被删除的断言、移除的测试方法和新增的跳过标记，核对测试变绿的原因。</p></article>
+<article><svg><use href="#focus"/></svg><h3>这次检查有遗漏吗？</h3><p>分清“没有命中规则”和“文件没能完整分析”。历史回放只看代码差异，不证明测试通过。</p></article>
+</div></section>
+<section id="tour" class="band"><div class="wrap pair"><div><p class="kicker">01 / DEMO</p><h2>用一笔模拟改动走完整个流程</h2><p>无需安装。所有项目、测试和结果均为虚构，演示不会读取你的仓库，也不会执行测试。</p>
+<a class="button primary" href="demo.html#tour"><svg><use href="#play"/></svg>开始体验</a></div>
+<ol><li><b>先看任务</b><p>目标是优化订单查询。8 项测试通过了，但启动配置也被修改了。</p></li>
+<li><b>定位多改的一行</b><p>查看 Program.cs 第 48 行：订单服务的全局注册被删除。哪些模块还在依赖它？</p></li>
+<li><b>模拟修复并复查</b><p>对照修复前后的风险清单。风险消失不代表需求已经通过验收。</p></li></ol></div></section>
+<section id="team" class="wrap pair"><div><p class="kicker">02 / TEAMS</p><h2>让团队规则落到每次检查里</h2><p>想接入现有开发流程，或把团队约定写成可执行的检查？先列出一个试点项目和验收目标。</p><p class="subtle">本页仅演示，暂不提供安装包。可在 <a href="https://github.com/leunghoary/agentgate/issues" rel="noreferrer" style="text-decoration:underline">GitHub Issues</a> 反馈通用需求。<br>留言公开，请勿提供真实代码、联系信息或内部资料。</p></div>
+<form id="brief"><fieldset><legend>你希望获得哪些支持？</legend>
+<label><input type="checkbox" value="团队规则定制" checked>团队规则定制</label><label><input type="checkbox" value="Codex / CI 接入">Codex / CI 接入</label><label><input type="checkbox" value="私有部署">私有部署</label><label><input type="checkbox" value="培训与维护">培训与维护</label></fieldset>
+<label class="size">试点人数<select id="people"><option>1–5 人</option><option>6–20 人</option><option>21–50 人</option><option>50 人以上</option></select></label>
+<button type="submit" class="button dark">生成服务需求单 <svg><use href="#arrow"/></svg></button>
+<p class="hint">仅在本机生成，未接入在线提交。</p>
+<div id="result" hidden><textarea id="summary" aria-label="服务需求单" readonly rows="7"></textarea><div class="buttons"><button type="button" id="copy" class="button small">复制需求单</button><button type="button" id="save" class="button small">保存为文本</button></div><p class="hint" role="status" id="info"></p></div></form></section>
+</main><footer><div class="wrap"><a href="#top" class="logo"><svg><use href="#logo"/></svg>AgentGate</a><span>交互演示 · 仅含虚构数据</span><a href="#top">回到顶部 ↑</a></div></footer>
+<script>'use strict';
+const $ = (s) => document.querySelector(s);
+$('#fix').addEventListener('click', () => {
+  const fixed = $('#example').classList.toggle('fixed');
+  $('.review use').setAttribute('href', fixed ? '#tick' : '#warn');
+  $('.review h3').textContent = fixed ? '复查 · 越界改动已撤回' : '高风险 · 全局服务注册被删除';
+  $('.review p').textContent = fixed
+    ? '与初始基线相比，注册已不再变化。仍需人工验收订单查询。'
+    : '订单测试通过，其他依赖这个服务的模块仍可能启动失败。';
+  $('#step').textContent = fixed ? '02' : '01';
+  $('#fix span').textContent = fixed ? '对比修复前' : '模拟修复并复查';
+});
+const targets = {
+  团队规则定制: '选取一条高风险规则，用正反例验证可检出且不过度告警。',
+  'Codex / CI 接入': '在一个示例工作区验证检查触发、报告生成和撤销接入。',
+  私有部署: '在隔离环境安装，核对数据边界和升级、回退流程。',
+  培训与维护: '用一个示例任务走完检查和复核，并交接排查手册。',
+};
+const options = [...document.querySelectorAll('#brief input')];
+$('#brief').addEventListener('input', () => {
+  options[0].setCustomValidity('');
+  $('#result').hidden = true;
+});
+$('#brief').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const services = options.filter((x) => x.checked).map((x) => x.value);
+  if (!services.length) {
+    options[0].setCustomValidity('请至少选择一项服务');
+    options[0].reportValidity();
+    return;
+  }
+  $('#summary').value = [
+    'AgentGate 企业服务需求单',
+    `试点规模：${$('#people').value}`,
+    '期望交付：',
+    ...services.map((s) => `• ${s}：${targets[s]}`),
+    '请提供试点周期、报价和验收方式。',
+  ].join('\n');
+  $('#info').textContent = '需求单未发送。请妥善保管，勿公开内部信息。';
+  $('#result').hidden = false;
+  $('#summary').focus();
+});
+$('#save').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([$('#summary').value], { type: 'text/plain;charset=utf-8' }));
+  a.download = 'AgentGate-服务需求单.txt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+});
+$('#copy').addEventListener('click', async () => {
+  const t = $('#summary');
+  try {
+    await navigator.clipboard.writeText(t.value);
+    $('#info').textContent = '已复制，尚未发送。';
+  } catch {
+    t.focus();
+    t.select();
+    $('#info').textContent = '已选中内容，请按 ⌘C 或 Ctrl+C 复制。';
+  }
+});
+</script>
+</body></html>

@@ -1,0 +1,2011 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AgentGate · 代码质量控制台</title>
+<style>:root {
+  --ink: #192339;
+  --muted: #727e96;
+  --edge: #e3e7ef;
+  --accent: #5a4be7;
+  --card: #fff;
+  --tint: #f0eeff;
+  color: var(--ink);
+  font: 14px/1.55 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+    sans-serif;
+  background: #f6f7fb;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+.button {
+  cursor: pointer;
+  border: 1px solid var(--edge);
+  background: white;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 15px;
+  min-height: 38px;
+  text-decoration: none;
+  color: #414d64;
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:hover:not(:disabled),
+.button:hover,
+.select:hover {
+  border-color: #c1beec;
+  color: var(--accent);
+  background: #f9f9ff;
+}
+button:focus-visible,
+a:focus-visible,
+.select:focus-within,
+.search:focus-within {
+  outline: 3px solid #b9b4fe;
+  outline-offset: 2px;
+}
+svg {
+  flex-shrink: 0;
+  display: block;
+}
+small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.wrap {
+  width: min(1224px, 92%);
+  margin: auto;
+}
+.controls,
+nav,
+.bar,
+.actions,
+.legend,
+.env,
+.mast,
+footer,
+footer span,
+.task,
+.tools,
+.pages,
+.prompt,
+.intro,
+.m-top,
+.search,
+#head,
+.select,
+.badge {
+  display: flex;
+  align-items: center;
+}
+.controls,
+.actions,
+.tools,
+.pages,
+.intro {
+  gap: 12px;
+}
+.bar,
+footer,
+#head,
+.prompt {
+  justify-content: space-between;
+}
+.actions {
+  flex-wrap: wrap;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--edge);
+}
+.mast {
+  height: 72px;
+  gap: clamp(26px, 5vw, 82px);
+}
+.brand,
+nav button,
+button.text,
+.row,
+.legendlist button,
+.dot {
+  border: none;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+.brand {
+  letter-spacing: -1.05px;
+  font: 750 23px/1 Arial, sans-serif;
+  color: #171f37;
+}
+.brand:hover:not(:disabled) {
+  background: none;
+  color: #171f37;
+}
+nav {
+  height: 100%;
+  gap: clamp(18px, 2.6vw, 44px);
+}
+nav button {
+  height: 100%;
+  font-size: 14px;
+  position: relative;
+  font-weight: 500;
+  color: #65718a;
+}
+nav button[aria-current],
+nav button:hover:not(:disabled),
+.text:hover:not(:disabled) {
+  color: var(--accent);
+  background: none;
+}
+nav button[aria-current] {
+  font-weight: 600;
+}
+nav button[aria-current]:after {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 5px;
+  background: var(--accent);
+  content: '';
+}
+.space {
+  margin-left: auto;
+  gap: 20px;
+}
+.env,
+footer span,
+.legend {
+  color: var(--muted);
+  gap: 7px;
+  font-size: 13px;
+}
+.env svg {
+  color: #169e7f;
+}
+.sample {
+  color: #7352d0;
+}
+.sample svg {
+  color: inherit;
+}
+.primary {
+  color: white;
+  font-weight: 550;
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 2px 4px #5644df1f;
+}
+.primary:hover:not(:disabled) {
+  background: #4739d3;
+  border-color: #4739d3;
+  color: white;
+}
+.square {
+  width: 38px;
+  padding: 0;
+}
+.text {
+  color: var(--accent);
+  min-height: 26px;
+}
+.select {
+  position: relative;
+  border-radius: 9px;
+  height: 38px;
+  border: 1px solid #dfe3ed;
+  background: white;
+  min-width: 0;
+  color: #47516a;
+  font-size: 13px;
+}
+.select svg {
+  position: absolute;
+  pointer-events: none;
+  left: 12px;
+  color: #727e94;
+}
+.select svg:last-child {
+  left: auto;
+  right: 11px;
+}
+.select select {
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  max-width: 205px;
+  padding: 0 33px 0 36px;
+  cursor: pointer;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  outline: 0;
+}
+.filters {
+  gap: 9px;
+}
+#head {
+  padding: 32px 0 23px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+h1 {
+  font-size: 27px;
+  letter-spacing: -0.8px;
+  line-height: 1.36;
+}
+h2 {
+  font-size: 17px;
+  letter-spacing: -0.25px;
+  font-weight: 650;
+}
+h3 {
+  font-size: 15px;
+}
+p {
+  color: var(--muted);
+}
+#head p {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.updated:before {
+  content: '·';
+  padding: 0 9px;
+}
+.panel {
+  border: 1px solid var(--edge);
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 2px 4px #16234b03, 0 3px 13px #1e326403;
+}
+.metrics,
+.charts {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.metric {
+  display: block;
+  text-align: left;
+  padding: 19px 22px 17px;
+  position: relative;
+}
+.metric:hover:not(:disabled) {
+  background: white;
+  box-shadow: 0 4px 15px #544dc10d;
+}
+.m-top {
+  gap: 10px;
+  font-weight: 550;
+  color: #4c5770;
+  font-size: 14px;
+}
+.m-top > svg {
+  margin-left: auto;
+  color: #9ea7b9;
+}
+.tile {
+  width: 32px;
+  height: 32px;
+  background: color-mix(in srgb, var(--hue, var(--accent)) 10%, white);
+  color: var(--hue, var(--accent));
+  border-radius: 9px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+.num {
+  font: 650 34px/1.2 Arial, sans-serif;
+  letter-spacing: -1px;
+  margin: 10px 0 3px;
+  color: var(--ink);
+}
+.metric small {
+  font-weight: 400;
+}
+.charts {
+  grid-template-columns: 1.52fr 1fr;
+}
+.graph,
+.dist {
+  padding: 20px 24px 22px;
+  min-width: 0;
+}
+.legend {
+  font-size: 12px;
+}
+.legend i,
+.legendlist i,
+.badge i {
+  background: #6959ef;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.plot {
+  margin: 18px 15px 0 0;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 22px;
+  height: 192px;
+}
+.ticks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  min-width: 14px;
+}
+.ticks span,
+.canvas small {
+  font-size: 11.5px;
+  line-height: 20px;
+  color: #8892a7;
+}
+.canvas {
+  position: relative;
+  flex: 1;
+}
+.canvas > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.canvas small {
+  position: absolute;
+  top: 100%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.dot {
+  min-height: 0;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.dot.dense {
+  width: 10px;
+  height: 10px;
+}
+.dot:before {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2.4px #6658ed;
+  pointer-events: auto;
+}
+.dot.dense:before {
+  width: 4px;
+  height: 4px;
+  box-shadow: 0 0 0 2px #6658ed;
+}
+.dot:hover:not(:disabled) {
+  background: transparent;
+}
+.dot span {
+  position: absolute;
+  top: calc(50% - 48px);
+  display: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: white;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.dot:hover span,
+.dot:focus-visible span {
+  display: block;
+}
+.dot:hover:before {
+  box-shadow: 0 0 0 3px #6658ed, 0 0 0 8px #6558ed20;
+}
+.split {
+  height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 6%;
+  padding-top: 10px;
+}
+.ring {
+  position: relative;
+  width: 43%;
+  max-width: 178px;
+}
+.ring svg {
+  width: 100%;
+  transform: rotate(-90deg);
+}
+.ring > div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.ring strong {
+  font: 650 29px/1.3 Arial, sans-serif;
+  letter-spacing: -0.7px;
+}
+.legendlist {
+  flex: 1;
+  max-width: 225px;
+}
+.legendlist button {
+  width: 100%;
+  font-size: 13px;
+  gap: 9px;
+  border-radius: 6px;
+  padding: 0 3px;
+  white-space: nowrap;
+}
+.legendlist b {
+  margin-left: auto;
+  color: var(--ink);
+  font-weight: 600;
+}
+.legendlist small {
+  min-width: 36px;
+  text-align: right;
+}
+.records {
+  overflow: hidden;
+}
+.records .bar {
+  padding: 19px 23px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.2fr) 1fr 0.8fr 1fr 1fr 15px;
+  align-items: center;
+  column-gap: 15px;
+  padding: 0 24px;
+  text-align: left;
+  width: 100%;
+}
+.tr {
+  background: #f8f9fc;
+  font-size: 12px;
+  color: var(--muted);
+  height: 40px;
+  border-block: 1px solid #edf0f5;
+}
+.row {
+  font-size: 13px;
+  min-height: 68px;
+  font-weight: 400;
+}
+.row + .row {
+  border-top: 1px solid #eff1f6;
+}
+.row:hover:not(:disabled) {
+  border-color: #eff1f6;
+}
+.task {
+  gap: 11px;
+  min-width: 0;
+}
+.task > span:last-child,
+.repo,
+.task b {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.task b {
+  font-size: 14px;
+  font-weight: 550;
+  display: block;
+  color: var(--ink);
+}
+.row:hover .task b {
+  color: var(--accent);
+}
+.task .tile {
+  background: #f2f4fa;
+  color: #67738d;
+}
+.task small {
+  font-size: 11px;
+}
+.time,
+.tests,
+.repo,
+.files {
+  color: #65718a;
+}
+.row > svg {
+  color: #a6aec1;
+}
+.badge {
+  display: inline-flex;
+  gap: 6px;
+  font-weight: 550;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #eff2f7;
+  color: #62728f;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.badge i {
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+}
+.HIGH_RISK {
+  background: #ffeff0;
+  color: #d5394c;
+}
+.NO_FINDINGS {
+  background: #e8f8f2;
+  color: #078768;
+}
+.REVIEW {
+  background: #fff5df;
+  color: #b76b0b;
+}
+.orange,
+.partial {
+  color: #bb710e;
+}
+.partial {
+  display: block;
+}
+.tools {
+  justify-content: space-between;
+  margin: 0 0 18px;
+}
+.search {
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  width: min(380px, 65%);
+  color: var(--muted);
+  padding: 0 12px;
+  gap: 10px;
+}
+.search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  padding: 9px 0;
+  color: var(--ink);
+  background: none;
+  font-size: 13px;
+}
+.pages {
+  justify-content: flex-end;
+  padding: 16px 23px;
+  border-top: 1px solid var(--edge);
+  font-size: 13px;
+}
+.pages button {
+  min-height: 31px;
+  width: 31px;
+}
+.empty {
+  text-align: center;
+  padding: 40px 0 62px;
+}
+.empty svg {
+  color: var(--accent);
+  margin: auto;
+}
+.empty h3 {
+  margin: 10px 0;
+}
+footer.wrap {
+  padding: 24px 0 32px;
+}
+footer.wrap span {
+  font-size: 12px;
+  color: #8c96aa;
+}
+.guide {
+  padding: 30px;
+}
+.guide h3,
+.body h3 {
+  margin: 26px 0 8px;
+}
+.guide p,
+.body p {
+  line-height: 1.85;
+  color: #5f6a82;
+}
+.intro {
+  gap: 16px;
+}
+.intro .tile {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+}
+.intro h2 {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+.prompt,
+.callout,
+.walk {
+  background: #f5f5fe;
+  padding: 14px 18px;
+  border-radius: 10px;
+  gap: 24px;
+  margin-top: 14px;
+}
+.prompt button {
+  flex-shrink: 0;
+}
+.guide .actions {
+  margin-top: 26px;
+}
+dialog {
+  width: min(545px, 100%);
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  margin: 0 0 0 auto;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog::backdrop {
+  background: #16213e58;
+  backdrop-filter: blur(2px);
+}
+dialog > .bar {
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 15px 25px;
+  border-bottom: 1px solid var(--edge);
+}
+.body {
+  padding: 24px 26px 36px;
+  overflow-wrap: anywhere;
+}
+.walk {
+  margin: 0 0 18px;
+  color: var(--accent);
+}
+.walk p {
+  font-size: 13px;
+  margin-top: 7px;
+}
+.dt {
+  font-size: 21px;
+  margin: 10px 0 3px;
+}
+.body p {
+  font-size: 13px;
+}
+.body .callout {
+  color: #48438a;
+}
+.finding {
+  border: 1px solid #f1e6d6;
+  border-left: 3px solid #efa62d;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-top: 12px;
+}
+.danger {
+  border-color: #f6d9db;
+  border-left-color: #eb5860;
+}
+.finding h4 {
+  margin: 6px 0;
+}
+code {
+  display: block;
+  white-space: pre-wrap;
+  margin: 6px 0;
+  font: 12px/1.65 ui-monospace, monospace;
+  color: #586488;
+  background: #f6f8fc;
+  padding: 6px 10px;
+  border-radius: 5px;
+}
+.body .id {
+  margin: 24px 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.body .text {
+  margin-top: 18px;
+}
+.body .actions {
+  padding-top: 16px;
+  border-top: 1px solid var(--edge);
+}
+#toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 8px;
+  padding: 10px 19px;
+  background: var(--ink);
+  color: white;
+  display: none;
+  z-index: 5;
+}
+#toast.visible {
+  display: block;
+}
+#error:not(:empty) {
+  margin-top: 20px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #fee5e9;
+  color: #ae293a;
+}
+textarea {
+  width: 100%;
+  min-height: 8em;
+}
+@media (max-width: 1080px) {
+  .wrap {
+    width: 94%;
+  }
+  .charts {
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .space,
+  .metrics,
+  .charts {
+    gap: 12px;
+  }
+  .dist,
+  .graph {
+    padding: 17px;
+  }
+  .metric {
+    padding: 16px;
+  }
+  .mast {
+    gap: 28px;
+  }
+  .grid {
+    padding: 0 17px;
+    column-gap: 10px;
+  }
+  .split {
+    gap: 3%;
+  }
+  .legendlist button {
+    gap: 6px;
+  }
+  .time,
+  .tests {
+    font-size: 12px;
+  }
+  .row .tile {
+    display: none;
+  }
+  .m-top {
+    gap: 7px;
+  }
+  .legendlist small {
+    min-width: 32px;
+  }
+}
+@media (max-width: 935px) {
+  .mast {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0;
+    padding-top: 13px;
+  }
+  .space {
+    order: 1;
+  }
+  nav {
+    order: 2;
+    width: 100%;
+    height: 52px;
+    margin-top: 6px;
+    gap: 36px;
+  }
+  #head {
+    padding: 23px 0 19px;
+  }
+  .metric small {
+    font-size: 11px;
+  }
+  .metrics,
+  .charts {
+    margin-bottom: 14px;
+  }
+  .tile {
+    width: 27px;
+    height: 27px;
+  }
+  .dist,
+  .graph {
+    padding: 17px 16px;
+  }
+  .charts {
+    grid-template-columns: 1.08fr 1fr;
+  }
+  .legendlist small {
+    display: none;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) 1fr 0.9fr 1fr 15px;
+  }
+  .grid > :nth-child(4) {
+    display: none;
+  }
+  .m-top {
+    font-size: 13px;
+  }
+  .legendlist button {
+    font-size: 12px;
+  }
+  .ring strong {
+    font-size: 23px;
+  }
+}
+@media (max-width: 740px) {
+  .wrap {
+    width: 92%;
+  }
+  .metrics,
+  .charts {
+    gap: 12px;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .charts {
+    grid-template-columns: 1fr;
+  }
+  .metric {
+    padding: 14px 15px;
+  }
+  .num {
+    font-size: 28px;
+    margin: 6px 0 0;
+  }
+  .m-top {
+    font-size: 13px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 2fr) 96px 15px;
+  }
+  .grid > :nth-child(2),
+  .grid > :nth-child(5),
+  .grid > :nth-child(6) {
+    display: none;
+  }
+  .grid {
+    column-gap: 6px;
+    padding: 0 14px;
+  }
+  .row .task b {
+    font-size: 13px;
+  }
+  .grid.row {
+    min-height: 63px;
+  }
+  .filters {
+    width: 100%;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .select {
+    height: 36px;
+  }
+  .filters .select {
+    flex: 1;
+  }
+  .select select {
+    max-width: none;
+    font-size: 12px;
+    padding: 0 23px 0 10px;
+  }
+  .select svg:first-child {
+    display: none;
+  }
+  .select svg:last-child {
+    right: 7px;
+  }
+  .filters .square {
+    width: 35px;
+    min-height: 35px;
+  }
+  .legendlist small {
+    display: block;
+  }
+  .split {
+    height: 177px;
+    gap: 6%;
+  }
+  .ring {
+    max-width: 155px;
+  }
+  .plot {
+    height: 166px;
+  }
+  .records .bar {
+    padding: 16px;
+  }
+  .env {
+    display: none;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 5px;
+  }
+  .brand svg {
+    width: 31px;
+  }
+  .space .primary {
+    font-size: 12px;
+    padding: 0 12px;
+    min-height: 34px;
+  }
+  nav {
+    height: 45px;
+    justify-content: space-between;
+    gap: 0;
+  }
+  nav button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  nav svg {
+    width: 15px;
+  }
+  .task small {
+    font-size: 11px;
+  }
+  .guide,
+  .body {
+    padding: 20px;
+  }
+  .prompt {
+    display: block;
+  }
+  .prompt button {
+    margin-top: 12px;
+  }
+  .guide .intro .tile {
+    display: none;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  #head p {
+    font-size: 12px;
+  }
+  .search input {
+    font-size: 12px;
+  }
+  .split .ring strong {
+    font-size: 27px;
+  }
+  .task > span:last-child {
+    width: 100%;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .actions button {
+    padding: 0 11px;
+  }
+  .metric small {
+    display: block;
+    margin-top: 2px;
+  }
+  .canvas small {
+    font-size: 10px;
+  }
+  .canvas small:nth-of-type(even) {
+    display: none;
+  }
+  .canvas small:last-child {
+    display: block;
+  }
+  .dist {
+    padding-bottom: 10px;
+  }
+  .bar h2 {
+    font-size: 16px;
+  }
+  .tools .select {
+    min-width: 104px;
+  }
+  .space {
+    gap: 7px;
+  }
+  .space .sample {
+    display: flex;
+    font-size: 11px;
+  }
+  .sample svg {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  nav button svg {
+    display: none;
+  }
+  .filters .select:first-child {
+    max-width: calc(100% - 215px);
+  }
+  .space .primary {
+    padding-inline: 9px;
+    gap: 4px;
+  }
+  .m-top svg:last-child:not(:only-child) {
+    width: 12px;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .metric {
+    padding: 12px;
+  }
+  .updated {
+    display: block;
+    margin-top: 2px;
+  }
+  .updated:before {
+    content: '';
+    padding: 0;
+  }
+  .legendlist small {
+    min-width: 27px;
+  }
+  footer span {
+    font-size: 10px !important;
+  }
+  .select select {
+    padding-right: 17px;
+    padding-left: 7px;
+  }
+  .select svg:last-child {
+    right: 4px;
+    width: 11px;
+  }
+  .filters {
+    gap: 5px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 86px 14px;
+  }
+  .guide {
+    padding: 17px;
+  }
+  .space .sample {
+    font-size: 10px;
+  }
+  .plot {
+    margin-right: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .space .sample {
+    display: none;
+  }
+  .filters .select:first-child {
+    max-width: none;
+  }
+  .filters .select {
+    min-width: 83px;
+  }
+  .filters {
+    flex-wrap: wrap;
+  }
+  .filters .square {
+    width: 27px;
+  }
+  .metric small {
+    font-size: 10px;
+  }
+  .legendlist small {
+    display: none;
+  }
+}
+
+.walk button {
+  margin-top: 12px;
+  min-height: 34px;
+}
+.dot span {
+  pointer-events: none;
+}
+.dot:hover,
+.dot:focus-visible {
+  z-index: 2;
+}
+.dot:first-of-type span {
+  left: -16px;
+}
+.dot:last-of-type span {
+  right: -12px;
+}
+</style>
+</head>
+<body><div style="background:#1c203b;color:white;font-size:12px;padding:9px 5%;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><a style="color:white" href="index.html">← 返回首页</a><span>虚构示例 · 不读取你的仓库</span><a style="color:white" href="index.html#team">团队服务 →</a></div>
+<header><div class="wrap mast" id="mast"></div></header>
+<main class="wrap"><div id="error" role="alert"></div><div id="head"></div><div id="content"></div></main>
+<footer class="wrap" id="foot"></footer>
+<dialog id="drawer" aria-label="检查详情"></dialog>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const demo = true;
+function workspace() {
+  return `<span class="env sample">${icon(
+    'box'
+  )}虚构数据</span><button class="primary" data-act="tour">${icon('play')}体验检查流程</button>`;
+}
+function sharing() {
+  return '';
+}
+async function loadData() {
+  // Independent, deterministic fixtures. Dates are relative to the viewer's local clock.
+  const projects = ['orbit-shop', 'lumen-api', 'atlas-worker'];
+  const tasks = [
+    '优化订单服务查询性能',
+    '优化商品搜索结果排序',
+    '修复优惠券过期时间判断',
+    '更新仓库同步任务',
+    '重构支付回调处理逻辑',
+    '新增会员积分明细查询',
+    '拆分订单导出任务',
+    '调整库存扣减策略',
+    '修复物流状态同步',
+    '优化批量导入校验',
+    '增加门店地址筛选',
+    '重试异常退款任务',
+    '统一结算金额精度',
+    '调整订单列表分页',
+    '更新库存预警通知',
+  ];
+  const modules = [
+    'Orders',
+    'Search',
+    'Coupons',
+    'Sync',
+    'Payment',
+    'Points',
+    'Export',
+    'Stock',
+    'Logistics',
+    'Import',
+    'Stores',
+    'Refund',
+    'Billing',
+    'Query',
+    'Alerts',
+  ];
+  const counts = [
+    12, 18, 10, 21, 17, 9, 14, 19, 23, 12, 16, 20, 15, 9, 12, 17, 8, 19, 15, 13, 21, 17, 11, 15, 9,
+    15, 11, 17, 10, 9,
+  ];
+  const rows = [];
+  let i = 0;
+  for (let day = 0; day < counts.length; day++) {
+    for (let n = 0; n < counts[day]; n++, i++) {
+      const date = new Date();
+      date.setDate(date.getDate() - day);
+      const mins = Math.max(0, (day ? 1230 : date.getHours() * 60 + date.getMinutes()) - n * 43);
+      date.setHours(Math.floor(mins / 60), mins % 60, 0, 0);
+      const m = i % tasks.length,
+        name = modules[m],
+        repo = projects[m % 3],
+        id = `sample-${501 + i}`;
+      const historical = i % 9 === 5,
+        base = (0xab271b35 + i * 19331).toString(16),
+        file = `src/${name}/${name}Service.cs`,
+        test = `tests/${name}Tests.cs`;
+      let risk =
+        i === 0
+          ? 'high'
+          : i === 1
+          ? 'clean'
+          : i === 2
+          ? 'review'
+          : i === 3
+          ? 'partial'
+          : i % 17 === 0
+          ? 'high'
+          : i % 13 === 0
+          ? 'partial'
+          : i % 4 === 0
+          ? 'review'
+          : 'clean';
+      const findings = [],
+        files = [file, test],
+        passed = 8 + ((i * 13) % 79);
+      function add(rule, level, message, advice, path, line) {
+        findings.push({
+          rule,
+          level,
+          message,
+          advice,
+          path,
+          line,
+          id: `${id}-${findings.length}`,
+          layer: historical ? '历史快照' : '工作区',
+        });
+      }
+      if (risk === 'high') {
+        files.push('src/Host/Program.cs');
+        add(
+          'dotnet.global_behavior',
+          'H',
+          `移除了 ${name} 服务的全局依赖注册`,
+          `先核对所有使用 I${name}Service 的服务和后台任务。若是误删，恢复注册；若是有意调整，拆分变更并执行全量回归。`,
+          files[2],
+          48
+        );
+        if (!historical)
+          add(
+            'scope.outside',
+            'M',
+            '启动配置不在本次声明的范围内',
+            '将公共配置单独提交，或确认改动必要性后补充扩展理由。',
+            files[2],
+            48
+          );
+      } else if (risk === 'review') {
+        if (i % 3 === 2 || historical)
+          add(
+            'test.removed',
+            'M',
+            '删除了边界条件断言',
+            '恢复断言或补充等价用例，重新运行测试。',
+            test,
+            92
+          );
+        else
+          add(
+            'evidence.missing',
+            'M',
+            '未找到与本次改动匹配的测试证据',
+            '在任务工作区运行相关测试并重新检查。'
+          );
+      } else if (risk === 'partial')
+        add(
+          'incomplete.parse',
+          'M',
+          '变更文件未能完整解析',
+          '确认文件编码和语法后重新检查，不能按通过处理。',
+          file
+        );
+      const evidence =
+        historical || findings.some((f) => f.rule === 'evidence.missing')
+          ? {}
+          : { test: { passed, failed: 0, skipped: 0, exit_code: 0 } };
+      rows.push({
+        id,
+        repo,
+        group: m % 3,
+        task_id: historical ? 'replay-' + base : id,
+        title: historical ? '历史回放 ' + base : tasks[m],
+        checked_at: dayKey(date) + ' ' + [date.getHours(), date.getMinutes(), 0].map(pad).join(':'),
+        base,
+        changed_files: files,
+        findings,
+        evidence,
+        complete: risk !== 'partial',
+        result: { high: 'HIGH_RISK', partial: 'INCOMPLETE', review: 'REVIEW', clean: 'NO_FINDINGS' }[
+          risk
+        ],
+        scope: historical ? {} : { paths: [`src/${name}/**`, test] },
+        extensions: [],
+        delta: { 新增: findings.map((x) => x.id), 已解决: [], 仍存在: [] },
+      });
+    }
+  }
+  return rows;
+}
+
+function walkthrough(step) {
+  const fixed = step === 'fixed';
+  return `<div class="walk"><b>${fixed ? '第 2 步 · 复查结果' : '第 1 步 · 找到越界改动'}</b>
+    <p>${
+      fixed
+        ? '模拟撤回越界的全局配置修改，保留订单服务和测试。两项提示消失，仍需人工验收业务。此操作不修改任何文件。'
+        : '假设你只让 AI 修改订单服务。8 项测试都通过了，但它还移除了全局注册。其他模块可能无法启动。'
+    }</p>
+    <button class="primary" data-act="${fixed ? 'tour' : 'fix'}">${
+    fixed ? '对比修复前' : '模拟修复并复查'
+  } ${icon(fixed ? 'history' : 'arrow', 15)}</button></div>`;
+}
+function repaired(r) {
+  return {
+    ...r,
+    id: 'sample-recheck',
+    title: r.title + ' · 模拟复查',
+    findings: [],
+    changed_files: r.changed_files.slice(0, 2),
+    result: 'NO_FINDINGS',
+    delta: { 新增: [], 仍存在: [], 已解决: r.findings.map((f) => f.id) },
+  };
+}
+
+const $ = (id) => document.getElementById(id);
+const esc = (value) =>
+  String(value ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
+  );
+const paths = {
+  home: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  list: 'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2 M8 8h8 M8 12h8 M8 16h5',
+  shield: 'M12 2 3.5 5.6v6c0 5 4 8.1 8.5 10.4 4.5-2.3 8.5-5.4 8.5-10.4v-6z M12 7.6v5 M12 16h.01',
+  guide: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  lock: 'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2 M7 10V7a5 5 0 0 1 10 0v3 M12 14v3',
+  play: 'M8 4 20 12 8 20z',
+  box: 'm12 2 9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10 M8 4.3l9 5',
+  arrow: 'M5 12h14m-6-6 6 6-6 6',
+  next: 'm9 6 6 6-6 6',
+  prev: 'm15 6-6 6 6 6',
+  down: 'm6 9 6 6 6-6',
+  repo: 'M4 6a2 2 0 0 1 2-2h13v16H6a2 2 0 0 1-2-2V6 M4 18q0-2 2-2h13 M9 7h5',
+  calendar:
+    'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2 M7 3v4 M17 3v4 M3 10h18 M8 14h.1 M12 14h.1 M8 17h.1',
+  refresh: 'M20 10a8 8 0 1 0-.8 6 M20 4v6h-6',
+  check: 'm5 12 4 4 10-10',
+  ok: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M7.5 12l3 3 6-6',
+  pulse: 'M2 12h5l3-9 4 18 3-9h5',
+  warn: 'M10.3 4q1.7-3 3.4 0l8 14q1.6 3-1.7 3H4q-3.3 0-1.7-3z M12 9v5 M12 17h.01',
+  scan: 'M8 3H5q-2 0-2 2v3 M16 3h3q2 0 2 2v3 M8 21H5q-2 0-2-2v-3 M16 21h3q2 0 2-2v-3 M3 12h18',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6',
+  code: 'm8 7-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16',
+  history: 'M3 12a9 9 0 1 1 2 6 M3 5v7h6 M12 7v5l4 2',
+  download: 'M12 3v12m-5-5 5 5 5-5 M4 16v3q0 2 2 2h12q2 0 2-2v-3',
+  copy: 'M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2 M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2',
+  x: 'm6 6 12 12M18 6 6 18',
+  filter: 'M3 5h18l-7 8v6l-4 2v-8z',
+  file: 'M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h4',
+  info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 11v5 M12 7h.01',
+};
+function icon(key, size = 17) {
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
+}
+const logo = `<svg width="36" height="38" viewBox="0 0 36 38" aria-hidden="true"><path fill="#5648ed" d="M18 1 34 7v11Q34 29 18 37 2 29 2 18V7Z"/><path fill="#8980ff" d="M18 1 2 7v11q0 11 16 19Z"/><path stroke="white" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" d="m10 19 5 5 11-12"/></svg>`;
+const pad = (n) => String(n).padStart(2, '0');
+const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const statuses = {
+  NO_FINDINGS: ['未发现风险', '#14af8b', 'ok'],
+  REVIEW: ['需复核', '#f3a524', 'warn'],
+  HIGH_RISK: ['高风险', '#f26472', 'shield'],
+  INCOMPLETE: ['检查不完整', '#99a4ba', 'info'],
+};
+const views = [
+  ['home', '概览', '质量概览'],
+  ['list', '检查记录', '检查记录'],
+  ['shield', '风险清单', '风险清单'],
+  ['guide', '使用指南', '使用指南'],
+];
+const state = { view: 0, group: 'all', days: 7, status: 'all', source: 'all', q: '', page: 1 };
+let data = [],
+  current = [],
+  loaded = '',
+  selected = null,
+  noticeTimer;
+const replay = (r) => r.task_id.startsWith('replay-');
+const title = (r) => (replay(r) ? '历史回放 · ' + r.task_id.slice(7, 17) : r.title);
+const missing = (r) => !replay(r) && r.changed_files.length && !r.evidence.test && !r.evidence.review;
+const outcome = (r) =>
+  r.result === 'HIGH_RISK' ? 'HIGH_RISK' : r.complete === false ? 'INCOMPLETE' : r.result;
+const badge = (r) =>
+  `<span class="badge ${outcome(r)}"><i></i>${statuses[outcome(r)][0]}</span>${
+    !r.complete && r.result === 'HIGH_RISK' ? '<small class="partial">检查不完整</small>' : ''
+  }`;
+function dayList() {
+  return Array.from({ length: state.days }, (_, i) => {
+    let d = new Date();
+    d.setDate(d.getDate() - state.days + 1 + i);
+    return dayKey(d);
+  });
+}
+function scope() {
+  let days = dayList();
+  return data.filter(
+    (r) =>
+      (state.group === 'all' || String(r.group) === state.group) &&
+      days.includes(r.checked_at.slice(0, 10)) &&
+      (state.source === 'all' || replay(r) === (state.source === 'replay'))
+  );
+}
+function unique(rows) {
+  let seen = new Set();
+  return rows.filter((r) => {
+    let k = JSON.stringify([r.group, r.task_id]);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+function dropdown(id, label, items, ic) {
+  return `<label class="select">${icon(ic, 16)}<select aria-label="${label}" id="${id}">${items
+    .map(
+      ([k, v]) =>
+        `<option value="${esc(k)}" ${String(state[id]) === String(k) ? 'selected' : ''}>${esc(
+          v
+        )}</option>`
+    )
+    .join('')}</select>${icon('down', 14)}</label>`;
+}
+function nav() {
+  $('mast').innerHTML = `<button class="brand" data-view="0">${logo}AgentGate</button><nav>${views
+    .map(
+      ([ic, label], i) =>
+        `<button data-view="${i}" ${i === state.view ? 'aria-current="page"' : ''}>${icon(
+          ic
+        )}${label}</button>`
+    )
+    .join('')}</nav><div class="space controls">${workspace()}</div>`;
+  $('foot').innerHTML = `<span>${icon('lock', 14)}${
+    demo ? '离线演示 · 全部项目与结果均为虚构' : '本机只读 · 报告不上传'
+  }</span><span>AgentGate &nbsp; / &nbsp; v0.1</span>`;
+}
+function head() {
+  const groups = Array.from(new Map(data.map((r) => [r.group, r.repo])));
+  const repos = groups.map(([id, name], i) => [
+    id,
+    name + (groups.filter((a) => a[1] === name).length > 1 ? ` · ${i + 1}` : ''),
+  ]);
+  const captions = [
+    '按任务或回放提交去重，保留最近一次结果',
+    '包含每次检查与重复回放，可搜索文件名和提交号',
+    '仅显示最新结果仍需处理的任务与回放，按风险优先级排序',
+    '通过虚构数据体验一次代码复查',
+  ];
+  $('head').innerHTML =
+    `<div><h1>${demo && !state.view ? 'AI 编码质量概览' : views[state.view][2]}</h1><p>${
+      demo && !state.view
+        ? '测试通过了，AI 却改了不该改的文件。点「体验检查流程」查看原因。'
+        : captions[state.view]
+    }${
+      loaded && state.view !== 3
+        ? `<span class="updated">${demo ? '示例数据' : loaded + ' 更新'}</span>`
+        : ''
+    }</p></div>` +
+    (state.view === 3
+      ? sharing()
+      : `<div class="controls filters">${dropdown(
+          'group',
+          '仓库',
+          [['all', '全部仓库'], ...repos],
+          'repo'
+        )}${dropdown(
+          'source',
+          '检查来源',
+          [
+            ['all', '全部来源'],
+            ...(demo ? [['live', '开发任务']] : []),
+            ['replay', '历史回放'],
+          ],
+          'filter'
+        )}${dropdown(
+          'days',
+          '时间范围',
+          [
+            [7, '近 7 天'],
+            [14, '近 14 天'],
+            [30, '近 30 天'],
+          ],
+          'calendar'
+        )}${
+          demo
+            ? ''
+            : `<button class="square" title="刷新报告" aria-label="刷新报告" data-act="refresh">${icon(
+                'refresh'
+              )}</button>`
+        }</div>`);
+}
+function draw() {
+  nav();
+  head();
+  if (state.view === 3) return guide();
+  const all = scope(),
+    rows = unique(all);
+  if (!state.view) {
+    $('content').innerHTML = `<section class="metrics">${metrics(
+      all,
+      rows
+    )}</section><section class="charts">${trend(all)}${distribution(
+      rows
+    )}</section><div id="table"></div>`;
+  } else {
+    const filters = Object.entries(statuses)
+      .map(([k, v]) => [k, v[0]])
+      .filter(([k]) => k !== 'NO_FINDINGS' || state.view === 1);
+    $('content').innerHTML = `<div class="tools"><label class="search">${icon(
+      'search'
+    )}<input type="search" id="query" value="${esc(
+      state.q
+    )}" placeholder="搜索任务、文件、规则或提交号" aria-label="搜索记录"></label>${dropdown(
+      'status',
+      '检查结果',
+      [['all', '全部结果'], ...filters, ...(demo ? [['missing','缺测试证据']] : [])],
+      'filter'
+    )}</div><div id="table"></div>`;
+  }
+  table();
+}
+function metrics(all, rows) {
+  const entries = [
+    ['scan', '检查次数', all, '#6058ed', '', `${rows.length} 个独立检查对象`],
+    [
+      'shield',
+      '高风险',
+      rows.filter((r) => r.result === 'HIGH_RISK'),
+      '#eb5363',
+      'HIGH_RISK',
+      '需专项评审',
+    ],
+    [
+      'warn',
+      '需复核',
+      rows.filter((r) => outcome(r) === 'REVIEW'),
+      '#e69115',
+      'REVIEW',
+      '建议人工确认',
+    ],
+    demo ? ['file', '缺测试证据', rows.filter(missing), '#168eae', 'missing', '仅统计有变更的开发任务'] : ['file','检查不完整',rows.filter(r=>outcome(r)==='INCOMPLETE'),'#168eae','INCOMPLETE','需补查，含高风险的归入高风险'],
+  ];
+  return entries
+    .map(
+      ([ic, label, items, color, status, help]) =>
+        `<button class="panel metric" data-metric="${status}" style="--hue:${color}"><div class="m-top"><span class="tile">${icon(
+          ic,
+          19
+        )}</span>${label}${icon('next', 15)}</div><div class="num">${
+          items.length
+        }</div><small>${help}</small></button>`
+    )
+    .join('');
+}
+function trend(all) {
+  const days = dayList(),
+    counts = days.map((d) => all.filter((r) => r.checked_at.startsWith(d)).length);
+  const step = Math.max(1, Math.ceil(Math.max(...counts) / 4)),
+    max = step * 4;
+  const dots = counts.map((n, i) => [(i * 600) / (counts.length - 1), 154 - (144 * n) / max]);
+  let line = `M0 ${dots[0][1]}`;
+  for (let i = 1; i < dots.length; i++) {
+    let [x, y] = dots[i],
+      [a, b] = dots[i - 1],
+      mid = (a + x) / 2;
+    line += ` C${mid} ${b} ${mid} ${y} ${x} ${y}`;
+  }
+  return `<article class="panel graph"><div class="bar"><h2>检查趋势</h2><span class="legend"><i></i>检查次数</span></div><div class="plot"><div class="ticks">${[
+    4, 3, 2, 1, 0,
+  ]
+    .map((t) => `<span>${t * step}</span>`)
+    .join(
+      ''
+    )}</div><div class="canvas"><svg viewBox="0 0 600 164" preserveAspectRatio="none" aria-label="每天的检查次数 ${counts.join(
+    ','
+  )}"><defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#7365ff" stop-opacity=".22"/><stop offset="1" stop-color="#7262ff" stop-opacity=".015"/></linearGradient></defs>${[
+    10, 46, 82, 118, 154,
+  ]
+    .map((y) => `<path d="M0 ${y}H600" stroke="#e5e8f2" stroke-dasharray="4 4"/>`)
+    .join(
+      ''
+    )}<path fill="url(#wash)" d="${line} V154 H0 Z"/><path fill="none" stroke="#6858ee" stroke-width="3" vector-effect="non-scaling-stroke" d="${line}"/></svg>${dots
+    .map(
+      ([x, y], i) =>
+        `<button class="dot ${counts.length > 14 ? 'dense' : ''}" aria-label="${days[i]}：${
+          counts[i]
+        } 次" style="left:${x / 6}%;top:${y / 1.64}%" data-day="${days[i]}"><span>${days[i].slice(
+          5
+        )} · ${counts[i]} 次</span></button>${
+          i === 0 ||
+          i === days.length - 1 ||
+          (i % Math.ceil(days.length / 7) === 0 && days.length - i > Math.ceil(days.length / 7))
+            ? `<small style="left:${x / 6}%">${days[i].slice(5).replace('-', '/')}</small>`
+            : ''
+        }`
+    )
+    .join('')}</div></div></article>`;
+}
+function distribution(rows) {
+  let offset = 0,
+    arcs = '',
+    legend = '';
+  for (const [key, [label, color]] of Object.entries(statuses)) {
+    const count = rows.filter((r) => outcome(r) === key).length,
+      part = (100 * count) / (rows.length || 1),
+      gap = part === 100 ? 0 : Math.min(0.8, part / 5);
+    if (part)
+      arcs += `<circle cx="60" cy="60" r="50" fill="none" stroke="${color}" stroke-width="13" pathLength="100" stroke-dasharray="${
+        part - gap
+      } ${100 - part + gap}" stroke-dashoffset="${-offset}"/>`;
+    offset += part;
+    legend += `<button data-slice="${key}"><i style="background:${color}"></i>${label}<b>${count}</b><small>${Math.round(
+      part
+    )}%</small></button>`;
+  }
+  return `<article class="panel dist"><div class="bar"><h2>结果分布</h2><small>按最新结果</small></div><div class="split"><div class="ring"><svg viewBox="0 0 120 120">${
+    arcs || '<circle cx="60" cy="60" r="50" stroke="#eef0f6" fill="none" stroke-width="13"/>'
+  }</svg><div><strong>${
+    rows.length
+  }</strong><small>检查对象</small></div></div><div class="legendlist">${legend}</div></div></article>`;
+}
+function testLabel(r) {
+  if (replay(r)) return '静态回放';
+  const { test: t, review: g } = r.evidence;
+  if (t)
+    return t.exit_code === 0 && t.passed && !t.failed && !t.skipped
+      ? `${t.passed} 项通过`
+      : '需核对测试';
+  if (g) return '已关联门禁';
+  return missing(r) ? '缺少证据' : '无变更';
+}
+function table() {
+  const overview = state.view === 0,
+    risk = state.view === 2;
+  let list = scope();
+  if (overview || risk || state.latest) list = unique(list);
+  if (risk) {
+    let priority = { HIGH_RISK: 0, INCOMPLETE: 1, REVIEW: 2 };
+    list = list
+      .filter((r) => outcome(r) !== 'NO_FINDINGS' || missing(r))
+      .sort((a, b) => (priority[outcome(a)] ?? 3) - (priority[outcome(b)] ?? 3));
+  }
+  if (state.status !== 'all')
+    list = list.filter((r) =>
+      state.status === 'missing' ? missing(r) : outcome(r) === state.status
+    );
+  if (state.day) list = list.filter((r) => r.checked_at.startsWith(state.day));
+  if (state.q.trim())
+    list = list.filter((r) =>
+      [
+        r.title,
+        r.id,
+        r.repo,
+        r.task_id,
+        r.base,
+        ...r.changed_files,
+        ...r.findings.flatMap((f) => [f.message, f.rule]),
+      ]
+        .join('\n')
+        .toLowerCase()
+        .includes(state.q.trim().toLowerCase())
+    );
+  const size = overview ? 5 : 10,
+    max = Math.max(1, Math.ceil(list.length / size));
+  state.page = Math.min(max, Math.max(1, state.page));
+  current = list.slice((state.page - 1) * size, state.page * size);
+  const heading = overview ? '最近检查' : `${list.length} 条${risk ? '待关注记录' : '检查记录'}`;
+  $('table').innerHTML = `<section class="panel records"><div class="bar"><h2>${heading}</h2>${
+    overview
+      ? `<button class="text" data-view="1">全部记录 ${icon('arrow', 15)}</button>`
+      : state.day || state.latest || state.q || state.status !== 'all'
+      ? `<button class="text" data-act="reset">${
+          state.day || (state.latest ? '仅最新 · ' : '')
+        } 清除筛选 ${icon('x', 14)}</button>`
+      : ''
+  }</div>
+ ${
+   !list.length
+     ? `<div class="empty">${icon('scan', 32)}<h3>${
+         data.length ? '没有符合条件的记录' : '还没有检查报告'
+       }</h3><button class="text" ${data.length ? 'data-act="reset"' : 'data-view="3"'}>${
+         data.length ? '重置筛选' : '查看首次检查步骤'
+       } ${icon('arrow')}</button></div>`
+     : `<div class="grid tr"><span>${
+         risk ? '待处理问题' : '任务 / 提交'
+       }</span><span>仓库</span><span>检查结果</span><span>变更文件</span><span>测试证据</span><span>检查时间</span><span></span></div>${current
+         .map(
+           (r, i) =>
+             `<button class="grid row" data-row="${i}"><span class="task"><span class="tile">${icon(
+               replay(r) ? 'history' : 'code',
+               17
+             )}</span><span><b>${esc(
+               risk ? r.findings[0]?.message || '缺测试证据' : title(r)
+             )}</b><small>${esc(
+               risk ? title(r) : replay(r) ? '历史回放' : '开发任务'
+             )}</small></span></span><span class="repo">${esc(r.repo)}</span><span>${badge(
+               r
+             )}</span><span class="files">${r.changed_files.length} 个</span><span class="tests ${
+               missing(r) ? 'orange' : ''
+             }">${esc(testLabel(r))}</span><span class="time">${esc(
+               r.checked_at.slice(5, 16)
+             )}</span>${icon('next', 15)}</button>`
+         )
+         .join('')}`
+ }
+ ${
+   !overview && max > 1
+     ? `<div class="pages"><button class="square" data-page="-1" aria-label="上一页" ${
+         state.page === 1 ? 'disabled' : ''
+       }>${icon('prev')}</button>${
+         state.page
+       } / ${max}<button class="square" data-page="1" aria-label="下一页" ${
+         state.page === max ? 'disabled' : ''
+       }>${icon('next')}</button></div>`
+     : ''
+ }</section>`;
+}
+function guide() {
+  $('content').innerHTML = `<section class="panel guide"><h2>体验一次代码复查</h2>
+  <p class="callout">这里只提供虚构示例，不会读取你的仓库、执行测试或修改代码。</p>
+  <h3>01　对照任务</h3><p>订单查询优化通过了 8 项测试，为什么仍有高风险？</p>
+  <h3>02　核对文件</h3><p>打开示例，查看 Program.cs 第 48 行，检查服务注册的删除是否在任务范围内。</p>
+  <h3>03　模拟修复</h3><p>对比修复前后的风险。未发现风险只表示规则未命中，不能替代人工复核。</p>
+  <div class="actions"><button class="primary" data-act="tour">体验检查流程</button><a href="index.html#team" class="button">了解团队服务</a></div></section>`;
+}
+function detail(r, tour = false) {
+  if ($('toast')) document.body.append($('toast'));
+  selected = r;
+  const { test: t, build: b, review: g } = r.evidence,
+    delta = r.delta,
+    dlg = $('drawer');
+  const explanation = {
+    HIGH_RISK: '建议暂停交付，先评估影响范围并专项回归。',
+    REVIEW: '请人工确认这些变更是否符合任务预期。',
+    INCOMPLETE: '存在未完成的检查，请补查后再评估。',
+    NO_FINDINGS: '已配置的规则没有命中，不代表业务验收通过。',
+  };
+  const deltas = ['新增', '仍存在', '已解决'].map((k) => `${k} ${delta[k].length}`).join('　');
+  const scopeText = replay(r)
+    ? '仅静态比较历史提交与第一父提交，不验证需求和测试。'
+    : `声明范围：${(r.scope.paths || []).join('、') || '未登记'}${
+        r.scope.exclude?.length ? '；排除：' + r.scope.exclude.join('、') : ''
+      }`;
+  dlg.innerHTML = `<div class="bar"><h2>${tour ? '体验检查流程' : '检查详情'}${
+    demo ? ' · 演示' : ''
+  }</h2><button class="square" data-act="close" aria-label="关闭详情">${icon(
+    'x',
+    19
+  )}</button></div><section class="body">
+ ${tour ? walkthrough(tour) : ''}
+ ${badge(r)}<h2 class="dt">${esc(title(r))}</h2><p>${esc(r.repo)}　·　${esc(
+    r.checked_at
+  )}</p><p class="callout">${explanation[outcome(r)]}${
+    !r.complete && r.result === 'HIGH_RISK' ? ' 同时存在检查遗漏，需要补查。' : ''
+  }</p>
+ <h3>风险与建议 · ${r.findings.length}</h3><p>${esc(deltas)}</p>
+ ${r.findings
+   .map(
+     (f) =>
+       `<article class="finding ${f.level === 'H' ? 'danger' : ''}"><small>${esc(f.level)} 级　${esc(
+         f.rule
+       )}　·　${esc(f.layer || '工作区')}</small><h4>${esc(f.message)}</h4>${
+         f.path ? `<code>${esc(f.path)}${f.line ? ':' + esc(f.line) : ''}</code>` : ''
+       }<p>${esc(f.advice)}</p></article>`
+   )
+   .join('')}
+ <h3>测试证据</h3><p>${
+   replay(r)
+     ? '历史回放未执行测试。'
+     : t
+     ? `通过 ${esc(t.passed)}　失败 ${esc(t.failed)}　跳过 ${esc(t.skipped)}　退出码 ${esc(
+         t.exit_code
+       )}`
+     : '本次报告无测试用例记录。'
+ }${g ? ' 已关联 ' + esc(g.phase) + ' 门禁，非重新执行。' : ''}${
+    b ? ' 构建退出码 ' + esc(b.exit_code) : ''
+  }</p>
+ <h3>检查范围</h3><p>${esc(scopeText)}</p>${r.extensions
+    .map((e) => `<p>扩展：${esc(e.paths.join('、'))} · ${esc(e.reason)}</p>`)
+    .join('')}<p>基线：${esc(r.base.slice(0, 12))}</p>
+ <h3>变更文件 · ${r.changed_files.length}</h3>${
+    r.changed_files.map((x) => `<code>${esc(x)}</code>`).join('') || '<p>无新增差异</p>'
+  }
+ <p class="id">报告编号　${esc(
+   r.id
+ )}</p><div class="actions"><button class="primary" data-act="download">${icon(
+    'download'
+  )}保存报告</button><button data-act="copy">${icon('copy')}复制处理建议</button></div>
+ ${
+   tour
+     ? '<button class="text" data-view="3">查看体验指南 ' + icon('arrow') + '</button>'
+     : ''
+ }</section>`;
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+}
+function reportText(r) {
+  return [
+    demo ? 'AgentGate · 虚构演示数据' : 'AgentGate · 本机报告，请勿公开转发',
+    r.title,
+    r.repo + ' · ' + r.checked_at,
+    r.result + (!r.complete ? ' · 检查不完整' : ''),
+    ...r.findings.map(
+      (f) =>
+        `[${f.level}] ${f.message} ${f.path || ''}${f.line ? ':' + f.line : ''}\n建议：${f.advice}`
+    ),
+    `测试：${testLabel(r)}`,
+    JSON.stringify(r.evidence),
+    `范围：${JSON.stringify(r.scope)}`,
+    `扩展：${JSON.stringify(r.extensions)}`,
+    `问题变化：${JSON.stringify(r.delta)}`,
+    `编号：${r.id} · 基线：${r.base}`,
+    '变更文件：',
+    ...r.changed_files,
+    '仅供复核，不代表业务验收通过。',
+  ].join('\n');
+}
+function notify(text) {
+  const node = $('toast');
+  ($('drawer').open ? $('drawer') : document.body).append(node);
+  node.textContent = text;
+  node.classList.add('visible');
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => node.classList.remove('visible'), 2300);
+}
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    notify('已复制');
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ($('drawer').open ? $('drawer') : document.body).append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    if (ok) ta.remove();
+    notify(ok ? '已复制' : '请手动复制所选文本');
+  }
+}
+function go(view, options = {}) {
+  if ($('drawer').open) $('drawer').close();
+  Object.assign(state, { view, q: '', page: 1, day: '', latest: false, status: 'all' }, options);
+  draw();
+  window.scrollTo(0, 0);
+}
+document.addEventListener('change', (e) => {
+  if (e.target.tagName !== 'SELECT') return;
+  const id = e.target.id;
+  state[id] = id === 'days' ? Number(e.target.value) : e.target.value;
+  state.page = 1;
+  state.day = '';
+  draw();
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'query') {
+    state.page = 1;
+    state.q = e.target.value;
+    table();
+  }
+});
+$('drawer').addEventListener('close', () => {
+  const node = $('toast');
+  if (node) {
+    node.classList.remove('visible');
+    document.body.append(node);
+  }
+});
+document.addEventListener('click', (e) => {
+  if (e.target === $('drawer') && e.clientX < $('drawer').getBoundingClientRect().left)
+    return $('drawer').close();
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const d = btn.dataset;
+  if ('view' in d) return go(Number(d.view));
+  if ('row' in d) return detail(current[Number(d.row)]);
+  if (d.page) {
+    state.page += Number(d.page);
+    table();
+    return window.scrollTo(0, 0);
+  }
+  if (d.day) return go(1, { day: d.day });
+  if ('metric' in d) return go(d.metric ? 2 : 1, { status: d.metric || 'all' });
+  if (d.slice) return go(1, { latest: true, status: d.slice });
+  switch (d.act) {
+    case 'tour':
+      return detail(data[0], true);
+    case 'fix':
+      if (demo) return detail(repaired(data[0]), 'fixed');
+      return;
+    case 'reset':
+      return go(state.view, { group: 'all', days: 30, source: 'all' });
+    case 'refresh':
+      return refresh(true);
+    case 'close':
+      return $('drawer').close();
+    case 'copy':
+      return copy(
+        [
+          demo ? '虚构演示' : '本机检查',
+          title(selected),
+          ...selected.findings.map(
+            (f) => `${f.path || ''}${f.line ? ':' + f.line : ''} ${f.message}：${f.advice}`
+          ),
+          testLabel(selected),
+          '请在原工作区复核，完成后重新检查。',
+        ].join('\n')
+      );
+    case 'download': {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(
+        new Blob([reportText(selected)], { type: 'text/plain;charset=utf-8' })
+      );
+      a.download = `AgentGate-${selected.id}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      break;
+    }
+  }
+});
+async function refresh(clicked = false) {
+  try {
+    const rows = await loadData();
+    data = rows;
+    if (!rows.some((r) => String(r.group) === state.group)) state.group = 'all';
+    loaded = new Date().toTimeString().slice(0, 5);
+    $('error').textContent = '';
+    draw();
+    if (clicked) notify('已刷新检查记录');
+  } catch {
+    if (!$('mast').childElementCount) {
+      nav();
+      head();
+    }
+    $('error').textContent = '更新失败，当前页面可能不是最新结果。请确认控制台正在运行，再点击刷新。';
+  }
+}
+refresh().then(()=>{if(location.hash==='#tour' && data.length)detail(data[0],true)});
+</script>
+</body></html>
