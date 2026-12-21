@@ -1,6 +1,18 @@
 # AgentGate · 测试都过了，AI 改对地方了吗？
 
-**面向 .NET 团队的 AI 代码复查工具 · 社区源码预览版**
+**免费桌面预览版 · C# / Python / Java / JavaScript / TypeScript**
+
+[下载 macOS 版（Apple Silicon）](https://github.com/leunghoary/agentgate/releases/download/v0.3.0/AgentGate-0.3.0-macOS-arm64.dmg) · [下载 Windows 版（x64）](https://github.com/leunghoary/agentgate/releases/download/v0.3.0/AgentGate-0.3.0-Windows-x64-Setup.exe) · [版本说明与 SHA-256](https://github.com/leunghoary/agentgate/releases/tag/v0.3.0)
+
+**本地静态复查，不需要模型密钥。** 下载后选择可信 Git 仓库，点「检查最近一次提交」，再打开本地控制台看风险和覆盖范围。无需下载源码，也不必接入编程助手。Windows 用户还可以直接点「体验示例」。
+
+这是供开发者试用的 0.3.0 预览版，界面为中文。macOS 为临时签名、未公证；Windows 未签名、尚未完成真机验收。若系统阻止打开，请不要关闭安全防护；可先用下方离线演示。两端都需要 Git。
+
+![虚构的五语言 Git 仓库：删除事务注解、断言减少和跳过测试](desktop-preview.png)
+
+**Free local review for AI-assisted changes.** Check a trusted Git commit without an API key. Optional Claude Code and Cursor hooks are experimental; Codex integration is available on macOS. Chinese UI. Apple Silicon macOS 14+ (ad-hoc signed, not notarized) or Windows 10/11 x64 with .NET Framework 4.8 (unsigned, not tested on a Windows machine). [Preview notes and checksums](https://github.com/leunghoary/agentgate/releases/tag/v0.3.0).
+
+## AI 修改后，哪些地方还需要人看？
 
 让 AI 优化订单查询，8 项测试全绿。准备合并时，你注意到它还删掉了 `Program.cs` 里的服务注册。只测了订单查询，其他依赖这个服务的模块还能正常启动吗？
 
@@ -8,7 +20,7 @@
 
 ![AgentGate 的虚构示例：8 项测试通过，服务注册却被删除](preview.png)
 
-## 30 秒体验
+## 30 秒体验：无需安装的虚构示例
 
 1. 解压下载的 ZIP，双击 `index.html`，点 **体验交互演示**。无需安装软件、登录或提供模型密钥。
 2. 在风险详情里，核对任务范围和 `Program.cs` 第 48 行。这里为什么会同时出现「高风险」和「超出范围」？
@@ -22,7 +34,39 @@
 
 上面的演示和截图均使用虚构数据，网页不会读取你的仓库。要检查真实代码，请在本机使用下方的源码版。AgentGate 用 Git、Python 和 Roslyn 做静态比较，无需模型密钥。可以独立运行，也可以按需接入 Codex。
 
+## 哪些改动会被检查？
+
+自动识别本次差异中的文件，不扫描整个项目，也不会为静态检查运行项目代码。可混用多种语言：
+
+- C#：Roslyn 语法树，检查全局注册与测试变更；`.csproj`、`.props`、`.targets` 检查依赖或构建范围。
+- Python（`.py`）：AST 语法树，检查删除或替换断言、测试函数消失、跳过用例、恒真断言、空的宽泛异常处理。超过 512 Ki 字符、语法不兼容或超出分析限制将提示未完成。
+- Java：词法规则检查 JUnit 常见断言和测试标记减少、`@Disabled` / `@Ignore` 新增、`@Transactional` 减少。
+- JavaScript / TypeScript（含 JSX、TSX、MJS、CJS、MTS、CTS）：词法规则检查 `expect` 和测试数量减少、`skip`、`only`、类型抑制指令等。Java 和 JS/TS 按文件统计标记，不能解析符号或证明语法正确；同数量替换、别名和模板插值可能漏报，复杂 JSX 或正则可能误报。删除项的行号参考旧版。
+- 常见依赖清单：比较 `pom.xml`、`package.json` 的部分依赖字段和 `requirements.txt` 的非注释行，不解析实际安装版本。
+
+控制台的静态覆盖按文件去重，报告 JSON 的 `coverage.files` 区分已检查、仅路径和未完成。不支持的代码或配置会提示检查不完整；常见文档和图片只查路径，不拖累其他文件。自动采集测试证据仍仅支持 .NET；其他语言需另行运行对应测试。静态检查不是执行测试。
+
+### Windows x64 桌面预览版
+
+Windows 10/11 x64，需 .NET Framework 4.8 或更高的 4.x 和 Git for Windows。双击安装后，先点「体验示例」，再选择可信 Git 仓库检查最近一次提交。Windows 版目前不接入 Codex，无需另装 Python、JDK、Node.js 或 .NET SDK。安装包未签名，需 Windows 实机验收。[Windows 使用和验收说明](windows/README.md)。
+
+### macOS 桌面预览版
+
+Apple Silicon、macOS 14+，需可用的 Git。应用内置静态检查运行库，不需要安装 JDK、Node.js、Python 或 .NET SDK。打开应用，选择可信 Git 仓库根目录，点「检查最近一次提交」，无需接入 Codex。仅临时签名，未公证。详见 [本机使用说明](macos/使用说明.txt)。
+
+## 桌面版可选：Claude Code / Cursor 自动复查
+
+1. 先安装、启动所用助手，选择一个**可信的单仓库**。macOS 在「自动复查」下拉框选择助手，Windows 点击助手名称。确认后才会修改配置。
+2. 重启助手，审阅命令并按助手提示允许 Hooks。首次请在虚构仓库中试用，例如删除一个 Python 测试中的断言。提交提示时记录基线，结束时检查差异；有变化才生成报告。在「打开本地控制台 → 检查记录」查看结果。只登记成功不代表助手已执行命令。
+3. 切换仓库、移动应用或卸载前，请在同一入口解除接入。保留原有其他命令、报告和备份。若配置已被手动修改，先核对原始备份，不要直接覆盖。
+
+- Claude Code：用户目录 `.claude/settings.json` 中的 `UserPromptSubmit` 和 `Stop`。Cursor：`.cursor/hooks.json` 中的 `beforeSubmitPrompt` 和 `stop`。用户级命令可能被其他项目唤起，但只为选定仓库建立基线。每个助手限一个仓库，使用默认配置；请勿在同一工作区并行修改。
+- 不保存提示词，不发送文件名或代码给这两款助手，不阻止提交。报告含路径和标识符，配置备份可能含私密信息，保存在 `~/.agentgate-desktop/` 或 `%LOCALAPPDATA%\AgentGate\ReportsData` 下，请勿公开。助手本身不一定离线。
+- **实验性支持**：用模拟事件验证过，尚未与两款真实客户端联调。不核对需求范围或执行测试；助手禁用 Hooks、事件格式不同、中断、超时、切换工作树或多根工作区都可能漏检。没有报告不代表没有风险。Codex 接入方式另见下文。
+
 ## Quickstart
+
+以下是开发者的源码版使用方式，已下载安装包的用户可跳过。
 
 已在 macOS 验证。请先准备 Git、Python 3.9+ 和 .NET 8 SDK（含运行时），使用可信的普通 Git 工作区。把 AgentGate 源码放在待检查仓库**之外**，不要把它复制到业务项目中。以下命令从 AgentGate 源码目录运行。
 

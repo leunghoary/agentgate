@@ -1,7 +1,7 @@
 import json, os, shlex, sys, time, shutil
 from pathlib import Path
 from .store import ROOT, HOME, db, active, sid, atomic, encode, prune
-from .core import common, check, DLL, root
+from .core import common, check, DLL, root, start
 
 CODEX=Path(os.environ.get('AGENTGATE_CODEX_DIR',os.environ.get('CODEX_HOME',Path.home()/'.codex')))
 CONFIG=CODEX/'hooks.json'
@@ -66,7 +66,7 @@ def eligible(cwd,cfg):
     try: return common(cwd)==cfg['common']
     except (ValueError,OSError): return False
 
-def process(event,p):
+def process(event,p,*,notify=None):
     if not PILOT.exists() or p.get('stop_hook_active') or p.get('hook_event_name')!=event: return
     cfg=json.loads(PILOT.read_text()); cwd=p.get('cwd'); session=p.get('session_id'); turn=p.get('turn_id')
     if not session or not eligible(cwd,cfg): return
@@ -90,6 +90,13 @@ def process(event,p):
         targets={str(root(work))}
         selected={t['id'] for t in tasks if t['repo'] in targets}
         missing=patch and bool(targets-{t['repo'] for t in tasks})
+        # Only the desktop onboarding opts in. Never infer a narrow scope from a prompt.
+        if missing and event=='PreToolUse' and cfg.get('desktop')==str(EXE):
+            try:
+                task=start(work,'自动复查 · 未声明需求范围',['**'],[],session,automatic=True)
+                selected.add(task['id']); missing=False
+            except (OSError,ValueError):
+                pass  # Preserve the normal missing-baseline warning.
         if not selected and not missing: return
         with db() as c:
             c.execute('BEGIN IMMEDIATE')
@@ -113,7 +120,12 @@ def process(event,p):
         for t in tasks:
             try:
                 r=check(t)
+                if t.get('automatic'):
+                    lines.append('自动基线：仅复查变更，未核对需求范围')
+                    with db() as c: c.execute('UPDATE tasks SET active=0 WHERE id=?',(t['id'],))
+                if notify and r['result']=='HIGH_RISK': notify()
                 lines.append(f"{r['id']} {r['result']} · {len(r['changed_files'])} 个文件 · {r['report']}")
+                lines.append('静态覆盖：'+r['coverage']['summary'])
                 lines.extend(f"[{x['level']}] {x['message'][:100]} {x.get('path','')}:{x.get('line','')}" for x in r['findings'][:4])
             except Exception: lines.append('检查未完成，请在任务 worktree 运行 agentgate check')
         if lines: return {'systemMessage':'AgentGate · '+ '\n'.join(lines)[:1600]}

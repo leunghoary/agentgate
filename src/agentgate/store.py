@@ -66,16 +66,21 @@ def load_report(rid=None,task=None):
 def markdown(r):
     lines=['# AgentGate · '+r['title'],'',f"**{r['result']}** · {r['checked_at']} · {len(r['changed_files'])} 个文件",'',
         '编号：'+r['id'],'基线：'+r['base'],'检查范围：'+r['mode'],
+        '静态覆盖：'+r.get('coverage',{}).get('summary','旧报告未记录')+'（不代表已执行测试）',
         '原始范围：'+encode(r['scope']),'扩展记录：'+encode(r['extensions']),
         '验证证据：'+encode(r['evidence']), '问题变化：'+encode(r['delta']), '', '## 风险与建议','']
     for f in r['findings']:
         pos=f.get('path','')+(':'+str(f['line']) if f.get('line') else '')
         lines.extend([f"- **{f['level']}** `{f['id']}` {f['message']} `{pos}`（{f.get('layer','工作区')}）",'  '+f['advice']])
     if not r['findings']: lines.append('已配置规则未命中；不代表业务验收通过。')
-    lines+=['','## 实际变更','']+['- `'+x+'`' for x in r['changed_files']]
+    labels={x['path']:x['language']+' · '+x['method'] for x in r.get('coverage',{}).get('files',[])}
+    lines+=['','## 实际变更','']+['- `'+x+'` '+labels.get(x,'') for x in r['changed_files']]
     return '\n'.join(lines)+'\n'
 
-def save(t,files,findings,evidence,mode):
+def save(t,files,findings,evidence,mode,coverage):
+    if files and not findings and not any(x['status']=='checked' for x in coverage['files']):
+        findings=[dict(level='M',rule='coverage.path_only',path='',message='仅检查路径，没有分析文件内容',
+                       advice='请人工确认这些变更',layer='覆盖范围')]
     prior=load_report(task=t['id'])
     issues={}
     for item in findings:
@@ -88,7 +93,7 @@ def save(t,files,findings,evidence,mode):
     result='HIGH_RISK' if any(f['level']=='H' for f in findings) else ('INCOMPLETE' if not complete else 'REVIEW' if findings else 'NO_FINDINGS')
     rid=time.strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8]
     dest=HOME/'reports'/rid
-    r=dict(id=rid,task_id=t['id'],title=t['title'],repo=t['repo'],base=t['base'],scope=t['scope'],extensions=t.get('extensions',[]),mode=mode,checked_at=time.strftime('%F %T'),changed_files=sorted(files),findings=sorted(issues.values(),key=lambda f:f['level']),complete=complete,evidence=evidence,result=result,delta=delta,report=str(dest)+'.md')
+    r=dict(id=rid,task_id=t['id'],title=t['title'],repo=t['repo'],base=t['base'],scope=t['scope'],extensions=t.get('extensions',[]),mode=mode,coverage=coverage,checked_at=time.strftime('%F %T'),changed_files=sorted(files),findings=sorted(issues.values(),key=lambda f:f['level']),complete=complete,evidence=evidence,result=result,delta=delta,report=str(dest)+'.md')
     atomic(dest.with_suffix('.json'),json.dumps(r,ensure_ascii=False,indent=2))
     atomic(dest.with_suffix('.md'),markdown(r))
     with db() as c:

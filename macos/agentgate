@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+entry="$0"
+if [ -L "$entry" ]; then entry="$(/usr/bin/readlink "$entry")"; fi
+root="$(CDPATH= cd -- "$(/usr/bin/dirname "$entry")" && pwd -P)"
+export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$HOME/.dotnet:${PATH:-}"
+# Only the analyzer should use the private runtime. Project tests need the user's SDK.
+if [ "${1:-}" != test ]; then export PATH="$root/runtime:$PATH"; fi
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_MULTILEVEL_LOOKUP=0
+export AGENTGATE_HOME="${AGENTGATE_HOME:-$HOME/.agentgate-desktop}"
+if [ "${1:-}" = --assistant ]; then
+    export AGENTGATE_HOME="$HOME/.agentgate-desktop"
+    unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CONFIG_PARAMETERS
+    export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_COUNT=3
+    export GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0=false GIT_CONFIG_KEY_1=core.hooksPath GIT_CONFIG_VALUE_1=/dev/null GIT_CONFIG_KEY_2=protocol.allow GIT_CONFIG_VALUE_2=never
+fi
+exec "$root/python/bin/python3.14" -ISB -X utf8 "$root/desktop.py" "$@"

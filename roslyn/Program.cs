@@ -8,7 +8,9 @@ record Finding(string path, int line, string level, string rule, string message,
 class Program
 {
  static readonly string[] GlobalWords={"ReplaceDbContext","AddScoped","AddTransient","AddSingleton","Configure<","UseMiddleware","UseAuthentication","UseAuthorization","AddAuthentication","AddAuthorization","ConfigureConventions","ConfigureServices","OnModelCreating","UseNpgsql","UseSqlServer"};
- static void Main(){try {var input=JsonSerializer.Deserialize<List<Change>>(Console.In.ReadToEnd(),new JsonSerializerOptions{PropertyNameCaseInsensitive=true})??new(); var all=new List<Finding>(); foreach(var c in input) all.AddRange(Analyze(c)); Console.Write(JsonSerializer.Serialize(all));}catch(Exception) {Console.Write(JsonSerializer.Serialize(new[]{new Finding("",1,"M","analysis.incomplete","Roslyn 分析异常","修复分析器错误后重试；当前检查不可视为通过")}));}}
+ static void Main(){try {
+ if (OperatingSystem.IsWindows()) Console.InputEncoding = new System.Text.UTF8Encoding(false);
+ var input=JsonSerializer.Deserialize<List<Change>>(Console.In.ReadToEnd(),new JsonSerializerOptions{PropertyNameCaseInsensitive=true})??new(); var all=new List<Finding>(); foreach(var c in input) all.AddRange(Analyze(c)); Console.Write(JsonSerializer.Serialize(all));}catch(Exception) {Console.Write(JsonSerializer.Serialize(new[]{new Finding("",1,"M","analysis.incomplete","Roslyn 分析异常","修复分析器错误后重试；当前检查不可视为通过")}));}}
  static IEnumerable<Finding> Analyze(Change c){
  var b=CSharpSyntaxTree.ParseText(c.before); var a=CSharpSyntaxTree.ParseText(c.after); var outp=new List<Finding>();
  if(b.GetDiagnostics().Any(x=>x.Severity==DiagnosticSeverity.Error)||a.GetDiagnostics().Any(x=>x.Severity==DiagnosticSeverity.Error)){outp.Add(new(c.path,1,"M","analysis.incomplete","C# 语法解析不完整，无法可靠比较变更","补充完整源码后重新分析"));return outp;}

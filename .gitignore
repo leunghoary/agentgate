@@ -13,3 +13,9 @@ TestResults/
 .codex/
 *.zip
 AgentGate-演示版.html
+
+# Local desktop artifacts
+/dist/
+*.dmg
+
+/windows/build/

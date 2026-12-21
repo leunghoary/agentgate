@@ -26,6 +26,13 @@ def snapshot(db=DB):
         for (body,) in conn.execute('SELECT body FROM reports ORDER BY created DESC, rowid DESC'):
             r = json.loads(body)
             row = {k: r[k] for k in FIELDS}
+            coverage = r.get('coverage')
+            if isinstance(coverage, dict):
+                # Older reports lack coverage. Forward only display fields, not raw analyzer data.
+                row['coverage'] = dict(summary=coverage.get('summary', ''), files=[
+                    {k: item.get(k, '') for k in ('path', 'language', 'method', 'status')}
+                    for item in coverage.get('files', []) if isinstance(item, dict)
+                ])
             row['repo'] = Path(r['repo']).name
             # Keep same-named worktrees distinct and filters stable across refreshes.
             row['group'] = hashlib.sha256(r['repo'].encode()).hexdigest()[:16]
@@ -33,12 +40,12 @@ def snapshot(db=DB):
     return records
 
 
-def page(demo=False):
+def page(demo=False, standalone=False):
     def read(name):
         return (UI / name).read_text(encoding='utf-8')
     return (read('index.html').replace('/*STYLES*/', read('style.css'))
             .replace('/*SOURCE*/', read('demo.js' if demo else 'local.js'))
-            .replace('/*APP*/', read('app.js')).replace('CONNECT_SRC', "'none'" if demo else "'self'"))
+            .replace('/*APP*/', ('const standalone = true;\n' if standalone else '')+read('app.js')).replace('CONNECT_SRC', "'none'" if demo else "'self'"))
 
 
 def export_demo():
@@ -72,7 +79,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/demo.html':
             return self.reply(200, page(True), 'text/html')
         if path == self.server.prefix:
-            return self.reply(200, page(), 'text/html')
+            return self.reply(200, page(standalone=self.server.standalone), 'text/html')
         if path == self.server.prefix+'reports' and self.headers.get('X-AgentGate') == 'dashboard':
             try:
                 return self.reply(200, json.dumps(snapshot(), ensure_ascii=False), 'application/json')
@@ -81,8 +88,9 @@ class Handler(BaseHTTPRequestHandler):
         return self.reply(404)
 
 
-def server(port=0):
+def server(port=0, standalone=False):
     http = ThreadingHTTPServer(('127.0.0.1', port), Handler)
+    http.standalone = standalone
     http.prefix = '/' + secrets.token_urlsafe(24) + '/'
     return http
 

@@ -1,3 +1,4 @@
+const replayOnly = typeof standalone !== 'undefined' && standalone;
 const $ = (id) => document.getElementById(id);
 const esc = (value) =>
   String(value ?? '').replace(
@@ -42,7 +43,7 @@ const logo = `<svg width="36" height="38" viewBox="0 0 36 38" aria-hidden="true"
 const pad = (n) => String(n).padStart(2, '0');
 const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const statuses = {
-  NO_FINDINGS: ['未发现风险', '#14af8b', 'ok'],
+  NO_FINDINGS: ['未命中规则', '#14af8b', 'ok'],
   REVIEW: ['需复核', '#f3a524', 'warn'],
   HIGH_RISK: ['高风险', '#f26472', 'shield'],
   INCOMPLETE: ['检查不完整', '#99a4ba', 'info'],
@@ -114,7 +115,7 @@ function nav() {
     .join('')}</nav><div class="space controls">${workspace()}</div>`;
   $('foot').innerHTML = `<span>${icon('lock', 14)}${
     demo ? '离线演示 · 全部项目与结果均为虚构' : '本机只读 · 报告不上传'
-  }</span><span>AgentGate &nbsp; / &nbsp; v0.1</span>`;
+  }</span><span>AgentGate &nbsp; / &nbsp; v0.2</span>`;
 }
 function head() {
   const groups = Array.from(new Map(data.map((r) => [r.group, r.repo])));
@@ -126,7 +127,7 @@ function head() {
     '按任务或回放提交去重，保留最近一次结果',
     '包含每次检查与重复回放，可搜索文件名和提交号',
     '仅显示最新结果仍需处理的任务与回放，按风险优先级排序',
-    '在 Codex 中完成一次有记录的代码检查',
+    replayOnly ? '从桌面窗口选择项目，检查最近一次提交' : '从桌面检查提交，或在已接入的助手中完成一次代码修改',
   ];
   $('head').innerHTML =
     `<div><h1>${demo && !state.view ? 'AI 编码质量概览' : views[state.view][2]}</h1><p>${
@@ -192,7 +193,7 @@ function draw() {
       'search'
     )}<input type="search" id="query" value="${esc(
       state.q
-    )}" placeholder="搜索任务、文件、规则或提交号" aria-label="搜索记录"></label>${dropdown(
+    )}" placeholder="搜索任务、语言、文件、规则或提交号" aria-label="搜索记录"></label>${dropdown(
       'status',
       '检查结果',
       [['all', '全部结果'], ...filters, ['missing', '缺测试证据']],
@@ -303,6 +304,7 @@ function distribution(rows) {
 }
 function testLabel(r) {
   if (replay(r)) return '静态回放';
+  if (r.findings.some((f) => f.rule === 'evidence.partial')) return '仅 .NET 证据';
   const { test: t } = r.evidence;
   if (t)
     return t.exit_code === 0 && t.passed && !t.failed && !t.skipped
@@ -334,6 +336,7 @@ function table() {
         r.repo,
         r.task_id,
         r.base,
+        r.coverage?.summary,
         ...r.changed_files,
         ...r.findings.flatMap((f) => [f.message, f.rule]),
       ]
@@ -373,7 +376,7 @@ function table() {
              )}</span><span><b>${esc(
                risk ? r.findings[0]?.message || '缺测试证据' : title(r)
              )}</b><small>${esc(
-               risk ? title(r) : replay(r) ? '历史回放' : '开发任务'
+               risk ? title(r) : [replay(r) ? '历史回放' : '开发任务', r.coverage?.summary].filter(Boolean).join(' · ')
              )}</small></span></span><span class="repo">${esc(r.repo)}</span><span>${badge(
                r
              )}</span><span class="files">${r.changed_files.length} 个</span><span class="tests ${
@@ -399,6 +402,15 @@ function table() {
 const instructions =
   '请在当前项目的实际工作区使用 AgentGate，首次改动前登记任务范围，使用同一会话运行相关测试并在交付前检查。请给出风险位置、修复建议、测试证据和中文报告链接。';
 function guide() {
+  if (replayOnly) {
+    $('content').innerHTML = `<section class="panel guide"><h2>Windows 本地代码复查</h2>
+      <h3>01　先看示例</h3><p>回到 AgentGate 窗口，点击「体验示例」。正常情况下，虚构项目会出现 5 项提示。需要 Git for Windows，不需要连接 Codex。</p>
+      <h3>02　检查自己的提交</h3><p>选择可信 Git 仓库根目录，点击「检查最近一次提交」。只比较最近一次提交和第一父提交，不包含未提交的改动，不运行测试。</p>
+      <h3>Claude Code / Cursor · 桌面预览版</h3><p>从桌面窗口选择助手，确认接入并重启助手。提交提示时记录基线，任务结束后刷新检查记录。仅限选定的单仓库，不核对需求范围或执行测试。没有报告不等于通过。</p>
+      <h3>03　查看风险</h3><p>在「检查记录」中点开报告，展开「变更文件」看每个文件的检查方式。仅路径表示没有分析内容，未命中规则也不保证业务正确。修复并提交后再检查。</p>
+      <div class="actions"><button class="primary" data-view="1">查看检查记录</button></div></section>`;
+    return;
+  }
   $('content').innerHTML = `<section class="panel guide"><div class="intro"><div class="tile">${icon(
     'shield',
     26
@@ -408,15 +420,33 @@ function guide() {
      ? '<p class="callout">这是独立的交互样例，不连接你的仓库，也不代表真实客户数据。源码版使用说明见 README。</p>'
      : ''
  }
- <h3>01　选定项目和任务</h3><p>在已接入 AgentGate 的 Codex 项目里打开新对话。先说清需求和允许修改的范围，再附上下面这段话。</p>
+ <h3>Claude Code / Cursor · 桌面预览版</h3><p>从桌面窗口选择助手，确认接入并重启助手。提交提示时记录基线，任务结束后刷新检查记录。仅限选定的单仓库，不核对需求范围或执行测试。没有报告不等于通过。</p>
+ <h3>01　Codex：选定项目和任务</h3><p>在已接入 AgentGate 的 Codex 项目里打开新对话。先说清需求和允许修改的范围，再附上下面这段话。</p>
  <div class="prompt"><p id="prompt">${instructions}</p><button data-act="copyPrompt">${icon(
     'copy'
   )}复制指令</button></div>
- <h3>02　核对改动与测试</h3><p>AgentGate 用开工时的代码作为基线。任务完成后，在「检查记录」点开一条报告，查看风险位置、实际变更和通过、失败、跳过数量。回放只看历史差异，不能证明执行过测试。</p>
- <h3>03　再决定能不能交付</h3><p>高风险先核对所有受影响调用方并专项回归；需复核由人判断；检查不完整先补查。未发现风险只代表规则没有命中，不保证业务正确。修复后在原会话和工作区重新检查，不要重建基线。</p>
+ <h3>02　核对改动与测试</h3><p>打开「检查记录」，点开报告，展开「变更文件」查看每个文件的检查方式。Python 使用语法树，C# 使用 Roslyn，Java、JavaScript 和 TypeScript 使用词法规则。仅路径表示没有分析文件内容。静态检查不会运行测试；测试证据目前只支持 .NET。</p>
+ <h3>03　再决定能不能交付</h3><p>高风险先核对所有受影响调用方并专项回归；需复核由人判断；检查不完整先补查。未命中规则不保证业务正确。修复后在原会话和工作区重新检查，不要重建基线。</p>
  <div class="actions"><button class="primary" ${demo ? 'data-act="tour"' : 'data-view="2"'}>${
     demo ? '体验检查流程' : '查看风险清单'
   }${icon('arrow')}</button>${sharing()}</div></section>`;
+}
+const coverageSummary = (r) => r.coverage?.summary || (demo ? '示例未记录覆盖范围' : '旧报告未记录覆盖范围，请重新检查');
+function coverageRows(r) {
+  const files = new Map((r.coverage?.files || []).map((f) => [f.path, f]));
+  return r.changed_files.map((path) => {
+    const file = files.get(path);
+    const label = file ? [file.language, file.method].filter(Boolean).join(' · ') : '未记录';
+    return { path, label, checked: file?.status === 'checked' };
+  });
+}
+function coveragePanel(r) {
+  const rows = coverageRows(r);
+  return `<h3>静态检查覆盖</h3><p>${esc(coverageSummary(r))}</p>
+    <p>静态检查不代表测试通过。${rows.some((f) => !f.checked) ? '仅路径、未完成或未记录的文件需人工核对。' : ''}</p>
+    ${rows.length ? `<details class="coverage"><summary>变更文件 · ${rows.length} 个</summary>${rows.map(
+      (f) => `<code><span class="${f.checked ? '' : 'orange'}">${esc(f.label)}</span>${esc(f.path)}</code>`
+    ).join('')}</details>` : ''}`;
 }
 function detail(r, tour = false) {
   if ($('toast')) document.body.append($('toast'));
@@ -448,6 +478,7 @@ function detail(r, tour = false) {
   )}</p><p class="callout">${explanation[outcome(r)]}${
     !r.complete && r.result === 'HIGH_RISK' ? ' 同时存在检查遗漏，需要补查。' : ''
   }</p>
+ ${coveragePanel(r)}
  <h3>风险与建议 · ${r.findings.length}</h3><p>${esc(deltas)}</p>
  ${r.findings
    .map(
@@ -463,7 +494,7 @@ function detail(r, tour = false) {
    replay(r)
      ? '历史回放未执行测试。'
      : t
-     ? `通过 ${esc(t.passed)}　失败 ${esc(t.failed)}　跳过 ${esc(t.skipped)}　退出码 ${esc(
+     ? `.NET：通过 ${esc(t.passed)}　失败 ${esc(t.failed)}　跳过 ${esc(t.skipped)}　退出码 ${esc(
          t.exit_code
        )}`
      : '本次报告无测试用例记录。'
@@ -473,9 +504,6 @@ function detail(r, tour = false) {
  <h3>检查范围</h3><p>${esc(scopeText)}</p>${r.extensions
     .map((e) => `<p>扩展：${esc(e.paths.join('、'))} · ${esc(e.reason)}</p>`)
     .join('')}<p>基线：${esc(r.base.slice(0, 12))}</p>
- <h3>变更文件 · ${r.changed_files.length}</h3>${
-    r.changed_files.map((x) => `<code>${esc(x)}</code>`).join('') || '<p>无新增差异</p>'
-  }
  <p class="id">报告编号　${esc(
    r.id
  )}</p><div class="actions"><button class="primary" data-act="download">${icon(
@@ -495,6 +523,7 @@ function reportText(r) {
     r.title,
     r.repo + ' · ' + r.checked_at,
     r.result + (!r.complete ? ' · 检查不完整' : ''),
+    `静态检查覆盖：${coverageSummary(r)}（不代表测试通过）`,
     ...r.findings.map(
       (f) =>
         `[${f.level}] ${f.message} ${f.path || ''}${f.line ? ':' + f.line : ''}\n建议：${f.advice}`
@@ -506,7 +535,7 @@ function reportText(r) {
     `问题变化：${JSON.stringify(r.delta)}`,
     `编号：${r.id} · 基线：${r.base}`,
     '变更文件：',
-    ...r.changed_files,
+    ...coverageRows(r).map((f) => `[${f.label}] ${f.path}`),
     '仅供复核，不代表业务验收通过。',
   ].join('\n');
 }
@@ -595,6 +624,7 @@ document.addEventListener('click', (e) => {
         [
           demo ? '虚构演示' : '本机检查',
           title(selected),
+          `静态检查覆盖：${coverageSummary(selected)}（不代表测试通过）`,
           ...selected.findings.map(
             (f) => `${f.path || ''}${f.line ? ':' + f.line : ''} ${f.message}：${f.advice}`
           ),

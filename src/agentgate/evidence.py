@@ -1,6 +1,7 @@
 import json, subprocess, tempfile, time, sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
+from . import languages
 from .core import snapshot, fingerprint, problem
 from .store import db, encode
 
@@ -51,7 +52,11 @@ def verify(t,current,files):
         results[kind]={k:v for k,v in r.items() if k in ['passed','failed','skipped','exit_code','recorded_at']}
         if (r['exit_code']!=0 or kind=='test' and (not r['passed'] or r['failed'] or r['skipped'])):
             alerts.append(problem('evidence.unverified',kind+' 失败、跳过或没有可确认用例','核对构建、TRX 以及未运行项'))
+    other=any(Path(f).suffix.lower() not in languages.DOTNET and not languages.is_asset(f) for f in files)
     if files and 'test' not in results:
-        alerts.append(problem('evidence.missing','缺少可核对的测试证据','通过 agentgate test 运行 dotnet test'))
+        advice='请自行运行相应测试；自动采证仅支持 .NET' if other else '通过 agentgate test 运行 dotnet test'
+        alerts.append(problem('evidence.missing','缺少可核对的测试证据',advice))
+    elif other:
+        alerts.append(problem('evidence.partial','现有测试证据仅来自 .NET','请另行核实其他语言的测试结果'))
     if files and 'build' not in results: results['build_status']='未单独验证'
     return results,alerts
